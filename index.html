@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0818">
+<title>健康知識大挑戰 🏆</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0818;--card:#13103a;--accent1:#ff6b6b;--accent2:#ffd93d;
+  --accent3:#6bcb77;--accent4:#4d96ff;--text:#fff;--muted:#8a8ab0;
+}
+html,body{height:100%;overflow:hidden}
+body{font-family:"Noto Sans TC",sans-serif;background:var(--bg);color:var(--text)}
+body::before{content:"";position:fixed;inset:0;background:
+  radial-gradient(ellipse at 15% 20%,rgba(77,150,255,.13) 0%,transparent 50%),
+  radial-gradient(ellipse at 85% 80%,rgba(255,107,107,.1) 0%,transparent 50%),
+  radial-gradient(ellipse at 50% 50%,rgba(107,203,119,.07) 0%,transparent 70%);
+  z-index:-1;animation:bgP 10s ease-in-out infinite alternate}
+@keyframes bgP{0%{opacity:.7}100%{opacity:1}}
+.stars{position:fixed;inset:0;z-index:-1;pointer-events:none}
+.star{position:absolute;width:2px;height:2px;background:#fff;border-radius:50%;animation:twk var(--d,3s) ease-in-out infinite}
+@keyframes twk{0%,100%{opacity:.1;transform:scale(1)}50%{opacity:.9;transform:scale(1.8)}}
+
+/* ========= SCREEN SYSTEM ========= */
+.screen{display:none;position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.screen.active{display:block;animation:fadeIn .35s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+/* ========= BUTTONS ========= */
+.btn{padding:13px 26px;border:none;border-radius:14px;font-family:"Noto Sans TC",sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:all .18s;position:relative;overflow:hidden;white-space:nowrap}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.btn:active{transform:translateY(0)}
+.btn-primary{background:linear-gradient(135deg,var(--accent4),#7c5fe6);color:#fff}
+.btn-orange{background:linear-gradient(135deg,var(--accent1),#ff9a3c);color:#fff}
+.btn-ghost{background:rgba(255,255,255,.08);color:var(--text);border:1px solid rgba(255,255,255,.18)}
+.btn-danger{background:rgba(255,107,107,.15);color:var(--accent1);border:1px solid rgba(255,107,107,.3)}
+.btn:disabled{opacity:.35;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+.back-btn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:8px 16px;cursor:pointer;font-size:13px;color:var(--text);font-family:"Noto Sans TC",sans-serif;transition:all .2s;white-space:nowrap;flex-shrink:0}
+.back-btn:hover{background:rgba(255,255,255,.15)}
+
+/* ========= SCREEN HEADER ========= */
+.screen-header{display:flex;align-items:center;gap:12px;width:100%;max-width:720px;margin:0 auto 16px auto;padding:0 4px}
+.screen-header h2{font-family:"Fredoka One",cursive;font-size:22px;color:var(--accent2);flex:1}
+
+/* ========= LOGIN SCREEN ========= */
+#login.active{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 20px;min-height:100vh}
+.login-box{width:100%;max-width:420px;text-align:center}
+.login-logo{font-size:80px;animation:bounce 2.5s ease-in-out infinite;display:block;margin-bottom:16px}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.login-title{font-family:"Fredoka One",cursive;font-size:clamp(26px,5vw,44px);background:linear-gradient(135deg,var(--accent2),var(--accent1),var(--accent4));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.2;margin-bottom:6px}
+.login-sub{color:var(--muted);font-size:13px;letter-spacing:2px;margin-bottom:32px}
+.login-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:24px;padding:28px 24px;text-align:left}
+.login-card h3{font-family:"Fredoka One",cursive;font-size:18px;color:var(--accent2);margin-bottom:6px}
+.login-card p{color:var(--muted);font-size:13px;margin-bottom:20px;line-height:1.6}
+.name-input{width:100%;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.15);border-radius:14px;padding:14px 18px;color:#fff;font-size:17px;font-family:"Noto Sans TC",sans-serif;outline:none;transition:border-color .2s;margin-bottom:12px}
+.name-input:focus{border-color:var(--accent4)}
+.recent-players{margin-top:16px}
+.recent-label{font-size:12px;color:var(--muted);margin-bottom:8px;letter-spacing:1px}
+.recent-list{display:flex;flex-wrap:wrap;gap:7px}
+.recent-chip{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:50px;padding:6px 14px;font-size:13px;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:6px}
+.recent-chip:hover{background:rgba(77,150,255,.15);border-color:var(--accent4)}
+
+/* ========= HOME SCREEN ========= */
+#home.active{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:24px 16px 40px;position:fixed;inset:0;overflow-y:auto;animation:fadeIn .35s ease}
+.player-bar{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:50px;padding:8px 16px;margin-bottom:22px;width:100%;max-width:420px}
+.player-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--accent4),#c77dff);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;flex-shrink:0}
+.player-info{flex:1}
+.player-name{font-size:15px;font-weight:700}
+.player-stats{font-size:11px;color:var(--muted)}
+.switch-btn{font-size:12px;color:var(--muted);cursor:pointer;padding:4px 8px;border-radius:20px;transition:all .15s;border:none;background:transparent;font-family:"Noto Sans TC",sans-serif}
+.switch-btn:hover{color:var(--accent1)}
+.logo-wrap{text-align:center;margin-bottom:16px}
+.logo-emoji{font-size:clamp(48px,8vw,72px);display:block;animation:bounce 2.5s ease-in-out infinite}
+.logo-title{font-family:"Fredoka One",cursive;font-size:clamp(22px,5vw,42px);background:linear-gradient(135deg,var(--accent2),var(--accent1),var(--accent4));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.2}
+.logo-sub{color:var(--muted);font-size:12px;letter-spacing:2px;margin-top:4px}
+.home-stats{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:18px}
+.stat-chip{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:50px;padding:7px 14px;font-size:12px;color:var(--accent2)}
+.stat-chip b{color:var(--text);font-size:16px;margin-right:3px}
+.home-menu{display:flex;flex-direction:column;gap:9px;width:100%;max-width:420px}
+.menu-item{display:flex;align-items:center;gap:14px;padding:15px 18px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);cursor:pointer;transition:all .2s;text-align:left}
+.menu-item:hover{background:rgba(77,150,255,.12);border-color:rgba(77,150,255,.3);transform:translateX(5px)}
+.menu-item.disabled{opacity:.4;cursor:not-allowed;pointer-events:none}
+.menu-icon{font-size:26px;min-width:34px;text-align:center}
+.menu-text strong{display:block;font-size:15px;font-weight:700}
+.menu-text span{font-size:12px;color:var(--muted)}
+.menu-badge{background:var(--accent1);color:#fff;font-size:10px;font-weight:900;padding:2px 7px;border-radius:20px;margin-left:auto;flex-shrink:0}
+
+/* ========= TOPIC SELECT ========= */
+#topicSelect.active{padding:16px 16px 40px}
+.topic-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:11px;width:100%;max-width:720px;margin:0 auto}
+.topic-card{border-radius:18px;padding:16px 12px;cursor:pointer;transition:all .22s;border:2px solid transparent;text-align:center;position:relative;overflow:hidden;background:rgba(0,0,0,.3)}
+.topic-card::before{content:"";position:absolute;inset:0;opacity:.11;background:var(--tc)}
+.topic-card:hover{transform:translateY(-4px);border-color:var(--tc)}
+.topic-emoji{font-size:36px;margin-bottom:7px}
+.topic-name{font-size:13px;font-weight:700}
+.topic-count{font-size:10px;color:var(--muted);margin-top:2px}
+.topic-badge-icon{position:absolute;top:7px;right:8px;font-size:16px}
+.topic-prog{height:3px;border-radius:2px;background:rgba(255,255,255,.1);margin-top:7px;overflow:hidden}
+.topic-prog-fill{height:100%;border-radius:2px;background:var(--tc);transition:width .5s}
+.topic-stat{font-size:10px;color:var(--muted);margin-top:3px}
+
+/* ========= QUIZ SCREEN ========= */
+#quiz.active{display:flex;flex-direction:column;align-items:center;padding:0;position:fixed;inset:0;overflow-y:auto}
+.quiz-inner{width:100%;max-width:640px;padding:16px 16px 30px;display:flex;flex-direction:column;gap:13px}
+.top-bar{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.q-counter{background:rgba(255,255,255,.09);border-radius:50px;padding:5px 12px;font-size:12px;color:var(--muted)}
+.q-counter strong{color:var(--accent2);font-size:16px}
+.score-badge{background:rgba(255,211,61,.12);border:1px solid rgba(255,211,61,.25);border-radius:50px;padding:5px 12px;font-size:12px;color:var(--accent2)}
+.score-badge strong{font-size:16px}
+.home-quick{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);border-radius:50px;padding:5px 11px;cursor:pointer;font-size:12px;color:var(--muted);font-family:"Noto Sans TC",sans-serif;transition:all .2s}
+.home-quick:hover{background:rgba(255,107,107,.15);color:var(--accent1);border-color:var(--accent1)}
+.timer-wrap{position:relative;height:8px;background:rgba(255,255,255,.09);border-radius:50px;overflow:visible}
+.timer-bar{height:100%;border-radius:50px;background:linear-gradient(90deg,var(--accent3),var(--accent2));transition:width .1s linear,background .3s;width:100%}
+.timer-bar.warn{background:linear-gradient(90deg,var(--accent1),#ff9a3c)}
+.timer-bar.dang{background:linear-gradient(90deg,#ff2d2d,var(--accent1));animation:pulse .5s ease infinite alternate}
+@keyframes pulse{to{filter:brightness(1.4)}}
+.timer-num{position:absolute;right:0;top:-21px;font-size:12px;font-weight:700;color:var(--accent2)}
+.q-card{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.11);border-radius:22px;padding:22px 18px;position:relative;overflow:hidden;animation:cardIn .32s cubic-bezier(.34,1.56,.64,1)}
+@keyframes cardIn{from{opacity:0;transform:scale(.88) translateY(16px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.q-card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--tc,var(--accent4)),var(--accent1),var(--accent2))}
+.q-type-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(77,150,255,.17);color:var(--accent4);border:1px solid rgba(77,150,255,.27);border-radius:20px;padding:3px 11px;font-size:11px;font-weight:700;margin-bottom:11px;letter-spacing:1px}
+.q-text{font-size:clamp(14px,3.2vw,18px);line-height:1.75;font-weight:700;word-break:break-word}
+.options-grid{display:flex;flex-direction:column;gap:8px}
+.opt-btn{width:100%;background:rgba(255,255,255,.045);border:2px solid rgba(255,255,255,.1);border-radius:13px;padding:12px 15px;text-align:left;cursor:pointer;transition:all .16s;display:flex;align-items:center;gap:11px;font-family:"Noto Sans TC",sans-serif;font-size:14px;color:var(--text);word-break:break-word}
+.opt-btn:hover:not(:disabled){background:rgba(77,150,255,.13);border-color:var(--accent4);transform:translateX(4px)}
+.opt-letter{min-width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.09);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:12px;flex-shrink:0}
+.opt-btn.correct{background:rgba(107,203,119,.18);border-color:var(--accent3)}
+.opt-btn.correct .opt-letter{background:var(--accent3);color:#fff}
+.opt-btn.wrong{background:rgba(255,107,107,.13);border-color:var(--accent1);animation:shk .4s ease}
+.opt-btn.wrong .opt-letter{background:var(--accent1);color:#fff}
+@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.opt-btn:disabled{cursor:default}
+.tf-row{display:flex;gap:11px}
+.tf-btn{flex:1;padding:20px 10px;border:2px solid rgba(255,255,255,.13);border-radius:18px;background:rgba(255,255,255,.045);font-size:36px;cursor:pointer;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:"Noto Sans TC",sans-serif}
+.tf-lbl{font-size:12px;font-weight:700;color:var(--muted)}
+.tf-btn:hover:not(:disabled){transform:scale(1.05)}
+.tf-btn.correct{background:rgba(107,203,119,.18);border-color:var(--accent3)}
+.tf-btn.wrong{background:rgba(255,107,107,.13);border-color:var(--accent1)}
+.feedback-bubble{text-align:center;padding:10px;border-radius:12px;font-weight:700;font-size:14px;display:none}
+.feedback-bubble.show{display:block;animation:popIn .26s cubic-bezier(.34,1.56,.64,1)}
+.feedback-bubble.ok{background:rgba(107,203,119,.13);color:var(--accent3);border:1px solid rgba(107,203,119,.28)}
+.feedback-bubble.no{background:rgba(255,107,107,.1);color:var(--accent1);border:1px solid rgba(255,107,107,.2)}
+@keyframes popIn{from{opacity:0;transform:scale(.65)}to{opacity:1;transform:scale(1)}}
+.progress-dots{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+.dot{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.13);transition:all .3s}
+.dot.ok{background:var(--accent3)}
+.dot.no{background:var(--accent1)}
+.dot.cur{background:var(--accent2);transform:scale(1.35);box-shadow:0 0 8px var(--accent2)}
+
+/* ========= RESULT SCREEN ========= */
+#result.active{padding:24px 16px 40px}
+.result-wrap{display:flex;flex-direction:column;align-items:center;gap:16px;width:100%;max-width:600px;margin:0 auto}
+.result-title{font-family:"Fredoka One",cursive;font-size:clamp(24px,5vw,40px);text-align:center}
+.result-score-ring{position:relative;width:160px;height:160px}
+.result-score-ring svg{transform:rotate(-90deg)}
+.score-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.score-num{font-family:"Fredoka One",cursive;font-size:46px;line-height:1}
+.score-lbl{font-size:11px;color:var(--muted)}
+.result-meta{display:flex;gap:18px;font-size:13px;color:var(--muted)}
+.wrong-section{width:100%;text-align:left}
+.wrong-section h3{font-size:14px;font-weight:700;color:var(--accent1);margin-bottom:9px;display:flex;align-items:center;gap:7px}
+.wrong-list{display:flex;flex-direction:column;gap:7px}
+.wrong-item{background:rgba(255,107,107,.07);border:1px solid rgba(255,107,107,.14);border-radius:11px;padding:10px 14px;font-size:12px}
+.wrong-item .qi{color:var(--muted);font-size:10px;margin-bottom:3px}
+.wrong-item .qa{color:var(--accent2);margin-top:4px;font-size:12px}
+.result-btns{display:flex;flex-direction:column;gap:8px;width:100%;max-width:280px}
+
+/* ========= LEADERBOARD ========= */
+#leaderboard.active{padding:16px 16px 40px}
+.lb-tabs{display:flex;gap:6px;flex-wrap:wrap;width:100%;max-width:560px;margin:0 auto 12px auto}
+.lb-tab{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:50px;padding:6px 14px;font-size:12px;cursor:pointer;transition:all .15s;font-family:"Noto Sans TC",sans-serif;color:var(--muted);white-space:nowrap}
+.lb-tab.active-tab{background:rgba(255,211,61,.15);border-color:rgba(255,211,61,.35);color:var(--accent2)}
+.lb-list{width:100%;max-width:560px;display:flex;flex-direction:column;gap:7px;margin:0 auto}
+.lb-item{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:12px 16px;transition:all .15s}
+.lb-item.me{background:rgba(255,211,61,.08);border-color:rgba(255,211,61,.25)}
+.lb-rank{font-family:"Fredoka One",cursive;font-size:22px;min-width:34px;text-align:center}
+.lb-rank.gold{color:#ffd700}.lb-rank.silver{color:#c0c0c0}.lb-rank.bronze{color:#cd7f32}
+.lb-info{flex:1;min-width:0}
+.lb-name{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-sub{display:flex;gap:6px;margin-top:3px;flex-wrap:wrap}
+.lb-tag{font-size:10px;background:rgba(77,150,255,.15);border:1px solid rgba(77,150,255,.25);border-radius:20px;padding:1px 7px;color:var(--accent4)}
+.lb-date{font-size:10px;color:var(--muted)}
+.lb-score{font-family:"Fredoka One",cursive;font-size:24px;color:var(--accent2)}
+.lb-sync-row{display:flex;align-items:center;gap:8px;width:100%;max-width:560px;margin:0 auto 10px auto;font-size:12px;color:var(--muted)}
+.sync-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.sync-dot.online{background:var(--accent3);animation:syncPulse 2s ease-in-out infinite}
+.sync-dot.offline{background:var(--accent1)}
+.sync-dot.syncing{background:var(--accent2);animation:syncPulse .6s ease-in-out infinite}
+@keyframes syncPulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ========= ACHIEVEMENTS ========= */
+#achievements.active{padding:16px 16px 40px}
+.ach-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:9px;width:100%;max-width:720px;margin:0 auto}
+.ach-card{border-radius:15px;padding:16px 11px;text-align:center;border:2px solid transparent;transition:all .22s;position:relative;overflow:hidden;background:rgba(0,0,0,.3)}
+.ach-card::before{content:"";position:absolute;inset:0;opacity:.1;background:var(--tc)}
+.ach-card.earned{border-color:var(--tc)}
+.ach-card.earned::after{content:"✓";position:absolute;top:6px;right:7px;font-size:13px;font-weight:900;color:var(--tc)}
+.ach-card.locked{filter:grayscale(1);opacity:.45}
+.ach-emoji{font-size:34px;margin-bottom:7px}
+.ach-name{font-size:12px;font-weight:700}
+.ach-desc{font-size:10px;color:var(--muted);margin-top:2px;line-height:1.4}
+.ach-date{font-size:9px;color:var(--tc);margin-top:3px}
+.ach-header{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:720px;margin:0 auto 12px auto}
+.ach-header-text{font-size:13px;color:var(--muted)}
+.ach-header-text b{color:var(--accent2);font-size:17px}
+
+/* ========= REVIEW ========= */
+#review.active{padding:16px 16px 40px}
+.rev-list{width:100%;max-width:600px;display:flex;flex-direction:column;gap:7px;margin:0 auto 12px auto}
+
+/* ========= CELEBRATION ========= */
+#celebration{display:none}
+#celebration.active{display:flex!important;flex-direction:column;align-items:center;justify-content:center;position:fixed;inset:0;gap:20px;text-align:center;padding:20px;animation:fadeIn .35s ease}
+.cel-emoji{font-size:88px;animation:superB 1s ease-in-out infinite}
+@keyframes superB{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-26px) rotate(-8deg)}75%{transform:translateY(-26px) rotate(8deg)}}
+.cel-title{font-family:"Fredoka One",cursive;font-size:clamp(24px,6vw,42px);background:linear-gradient(135deg,var(--accent2),var(--accent1));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.cel-sub{color:var(--muted);font-size:14px;max-width:300px}
+.cel-score{font-family:"Fredoka One",cursive;font-size:20px;color:var(--accent2)}
+
+/* ========= MODAL ========= */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:300;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(6px)}
+.modal-overlay.hidden{display:none}
+.modal-box{background:#1a1640;border:1px solid rgba(255,255,255,.15);border-radius:24px;padding:28px 24px;max-width:360px;width:100%;text-align:center;animation:popIn .3s cubic-bezier(.34,1.56,.64,1)}
+.modal-icon{font-size:44px;margin-bottom:10px}
+.modal-box h3{font-family:"Fredoka One",cursive;font-size:20px;margin-bottom:6px;color:var(--accent2)}
+.modal-box p{color:var(--muted);font-size:13px;margin-bottom:18px;line-height:1.6}
+.modal-input{width:100%;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.15);border-radius:12px;padding:12px 15px;color:#fff;font-size:16px;font-family:"Noto Sans TC",sans-serif;outline:none;margin-bottom:14px;transition:border-color .2s}
+.modal-input:focus{border-color:var(--accent4)}
+.modal-btns{display:flex;gap:9px}
+.modal-btns .btn{flex:1;padding:11px 8px;font-size:14px}
+
+/* ========= SETUP SCREEN ========= */
+#setup.active{padding:16px 16px 40px}
+.setup-section{width:100%;max-width:600px;margin:0 auto 20px auto}
+.setup-section h3{font-size:14px;font-weight:700;color:var(--accent2);margin-bottom:10px;display:flex;align-items:center;gap:7px}
+.setup-input{width:100%;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.15);border-radius:12px;padding:11px 15px;color:#fff;font-size:15px;font-family:"Noto Sans TC",sans-serif;outline:none;transition:border-color .2s;margin-bottom:8px}
+.setup-input:focus{border-color:var(--accent4)}
+.setup-hint{font-size:11px;color:var(--muted);line-height:1.6;margin-bottom:12px}
+.setup-status{font-size:12px;padding:8px 14px;border-radius:10px;margin-top:8px}
+.setup-status.ok{background:rgba(107,203,119,.12);color:var(--accent3);border:1px solid rgba(107,203,119,.25)}
+.setup-status.err{background:rgba(255,107,107,.1);color:var(--accent1);border:1px solid rgba(255,107,107,.2)}
+.setup-status.warn{background:rgba(255,211,61,.1);color:var(--accent2);border:1px solid rgba(255,211,61,.25)}
+
+/* ========= TOAST ========= */
+.toast{position:fixed;bottom:70px;left:50%;transform:translateX(-50%);background:#1e1b4b;border:1px solid rgba(255,211,61,.35);color:var(--accent2);padding:11px 20px;border-radius:50px;font-size:13px;font-weight:700;z-index:500;white-space:nowrap;box-shadow:0 8px 28px rgba(0,0,0,.5);pointer-events:none}
+
+/* ========= SCROLLBAR ========= */
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:3px}
+
+/* ========= RESPONSIVE ========= */
+@media(min-width:1024px){
+  .home-menu{max-width:480px;gap:11px}
+  .menu-item{padding:17px 22px}
+  .logo-emoji{font-size:80px}
+  .logo-title{font-size:46px}
+  .home-stats{gap:11px;margin-bottom:22px}
+  .topic-grid{grid-template-columns:repeat(4,1fr);max-width:760px}
+  .ach-grid{grid-template-columns:repeat(5,1fr);max-width:760px}
+  .quiz-inner{padding:20px 22px 30px}
+  .q-card{padding:26px 22px}
+  .q-text{font-size:19px}
+  .opt-btn{font-size:15px;padding:14px 17px}
+  .tf-btn{padding:26px;font-size:42px}
+  .lb-list,.lb-tabs{max-width:640px}
+  .lb-item{padding:14px 20px}
+  .screen-header{max-width:760px}
+}
+@media(min-width:768px) and (max-width:1023px){
+  .topic-grid{grid-template-columns:repeat(3,1fr)}
+  .ach-grid{grid-template-columns:repeat(4,1fr)}
+}
+@media(max-width:600px){
+  .quiz-inner{padding:12px 12px 24px}
+  .q-card{padding:16px 13px}
+  .topic-grid{grid-template-columns:repeat(2,1fr)}
+  .ach-grid{grid-template-columns:repeat(2,1fr)}
+  .home-menu{padding:0 2px}
+  .menu-item{padding:13px 15px}
+  .tf-btn{padding:18px 8px;font-size:32px}
+  .opt-btn{font-size:13px;padding:10px 13px}
+  .top-bar{gap:4px}
+  .q-counter,.score-badge{font-size:11px;padding:5px 10px}
+  .q-counter strong,.score-badge strong{font-size:14px}
+  .home-quick{font-size:11px;padding:5px 9px}
+  .btn{font-size:14px;padding:12px 20px}
+  body{padding-bottom:env(safe-area-inset-bottom)}
+}
+@media(max-width:380px){
+  .topic-grid{grid-template-columns:repeat(2,1fr)}
+  .ach-grid{grid-template-columns:repeat(2,1fr)}
+  .login-title{font-size:24px}
+}
+</style>
+</head>
+<body>
+<canvas id="particles"></canvas>
+<div class="stars" id="starsEl"></div>
+
+<!-- ===== MODALS ===== -->
+<div class="modal-overlay hidden" id="saveModal">
+  <div class="modal-box">
+    <div class="modal-icon">🏆</div>
+    <h3>儲存成績</h3>
+    <p id="saveModalText">正在儲存你的成績...</p>
+    <div class="modal-btns">
+      <button class="btn btn-ghost" onclick="closeSaveModal(false)">跳過</button>
+      <button class="btn btn-primary" onclick="closeSaveModal(true)">確認上榜</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== LOGIN SCREEN ===== -->
+<div class="screen active" id="login">
+  <div class="login-box">
+    <span class="login-logo">🏆</span>
+    <div class="login-title">健康知識大挑戰</div>
+    <div class="login-sub">臺南市 115年度 健康小學堂</div>
+    <div class="login-card">
+      <h3>👋 請輸入你的名字</h3>
+      <p>你的闖關進度會單獨儲存，排行榜與所有人共享</p>
+      <input class="name-input" id="loginName" type="text" placeholder="輸入名字（最多8字）" maxlength="8" />
+      <button class="btn btn-primary" style="width:100%;font-size:16px;padding:14px" onclick="doLogin()">開始挑戰 🚀</button>
+      <div class="recent-players" id="recentPlayers" style="display:none">
+        <div class="recent-label">▸ 最近使用的玩家</div>
+        <div class="recent-list" id="recentList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== HOME SCREEN ===== -->
+<div class="screen" id="home">
+  <div class="player-bar">
+    <div class="player-avatar" id="playerAvatar">A</div>
+    <div class="player-info">
+      <div class="player-name" id="playerNameDisplay">玩家</div>
+      <div class="player-stats" id="playerStatsDisplay">累計答對 0 題</div>
+    </div>
+    <button class="switch-btn" onclick="switchPlayer()">切換 ↩</button>
+  </div>
+  <div class="logo-wrap">
+    <span class="logo-emoji">🏆</span>
+    <div class="logo-title">健康知識大挑戰</div>
+    <div class="logo-sub">臺南市 115年度</div>
+  </div>
+  <div class="home-stats">
+    <div class="stat-chip"><b>498</b>題</div>
+    <div class="stat-chip"><b>20</b>題/次</div>
+    <div class="stat-chip"><b>15</b>秒/題</div>
+    <div class="stat-chip"><b>11</b>主題</div>
+  </div>
+  <div class="home-menu">
+    <div class="menu-item" onclick="showScreen('topicSelect')">
+      <span class="menu-icon">🎯</span>
+      <div class="menu-text"><strong>主題挑戰</strong><span>選擇特定主題作答</span></div>
+    </div>
+    <div class="menu-item" onclick="startQuiz('random',null)">
+      <span class="menu-icon">🎲</span>
+      <div class="menu-text"><strong>隨機模式</strong><span>從全部題庫隨機抽20題</span></div>
+    </div>
+    <div class="menu-item" id="retryItem" onclick="startRetry()">
+      <span class="menu-icon">🔄</span>
+      <div class="menu-text"><strong>錯題再戰</strong><span id="wrongCountText">我的錯題</span></div>
+      <span class="menu-badge" id="wrongBadge" style="display:none">0</span>
+    </div>
+    <div class="menu-item" onclick="showScreen('leaderboard')">
+      <span class="menu-icon">📊</span>
+      <div class="menu-text"><strong>排行榜</strong><span>查看全員最高分記錄</span></div>
+    </div>
+    <div class="menu-item" onclick="showScreen('achievements')">
+      <span class="menu-icon">🎖️</span>
+      <div class="menu-text"><strong>我的成就</strong><span id="achSummaryHome">獎章收集</span></div>
+    </div>
+    <div class="menu-item" onclick="showScreen('review')">
+      <span class="menu-icon">📋</span>
+      <div class="menu-text"><strong>錯題紀錄</strong><span>複習我的錯題</span></div>
+    </div>
+    <div class="menu-item" onclick="showScreen('setup')">
+      <span class="menu-icon">⚙️</span>
+      <div class="menu-text"><strong>設定</strong><span>排行榜後端 / 資料管理</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TOPIC SELECT ===== -->
+<div class="screen" id="topicSelect">
+  <div class="screen-header">
+    <button class="back-btn" onclick="showScreen('home')">← 返回</button>
+    <h2>🎯 選擇主題</h2>
+  </div>
+  <div class="topic-grid" id="topicGrid"></div>
+</div>
+
+<!-- ===== QUIZ SCREEN ===== -->
+<div class="screen" id="quiz">
+  <div class="quiz-inner">
+    <div class="top-bar">
+      <div class="q-counter">第 <strong id="qNum">1</strong>/20</div>
+      <div class="score-badge">得分 <strong id="livScore">0</strong></div>
+      <button class="home-quick" onclick="confirmHome()">🏠 離開</button>
+    </div>
+    <div class="timer-wrap">
+      <div class="timer-bar" id="timerBar"></div>
+      <div class="timer-num" id="timerNum">15</div>
+    </div>
+    <div class="q-card" id="qCard">
+      <div class="q-type-badge" id="qTypeBadge">是非題</div>
+      <div class="q-text" id="qText"></div>
+    </div>
+    <div id="answerArea"></div>
+    <div class="feedback-bubble" id="feedback"></div>
+    <div class="progress-dots" id="progressDots"></div>
+  </div>
+</div>
+
+<!-- ===== RESULT ===== -->
+<div class="screen" id="result">
+  <div class="result-wrap">
+    <div class="result-title" id="resultTitle">測驗完成！</div>
+    <div class="result-score-ring">
+      <svg width="160" height="160" viewBox="0 0 160 160">
+        <circle cx="80" cy="80" r="66" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="12"/>
+        <circle cx="80" cy="80" r="66" fill="none" id="scoreCircle"
+          stroke="url(#sg)" stroke-width="12" stroke-linecap="round"
+          stroke-dasharray="414.7" stroke-dashoffset="414.7"/>
+        <defs><linearGradient id="sg" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#6bcb77"/><stop offset="100%" stop-color="#ffd93d"/>
+        </linearGradient></defs>
+      </svg>
+      <div class="score-text">
+        <div class="score-num" id="scoreNum">0</div>
+        <div class="score-lbl">/ 100 分</div>
+      </div>
+    </div>
+    <div class="result-meta">
+      <span>✅ <strong id="cntOk" style="color:var(--accent3)">0</strong> 題</span>
+      <span>❌ <strong id="cntNo" style="color:var(--accent1)">0</strong> 題</span>
+      <span>⚡ <strong id="cntAvg" style="color:var(--accent4)">0</strong> 秒均</span>
+    </div>
+    <div class="wrong-section" id="wrongSection"></div>
+    <div class="result-btns">
+      <button class="btn btn-primary" onclick="replayLast()">🔄 再來一次</button>
+      <button class="btn btn-orange" id="retryBtnResult" onclick="startRetry()">🎯 錯題再戰</button>
+      <button class="btn btn-ghost" onclick="showScreen('home')">🏠 回主頁</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CELEBRATION ===== -->
+<div class="screen" id="celebration">
+  <div class="cel-emoji" id="celEmoji">💥</div>
+  <div class="cel-title" id="celTitle">PERFECT！</div>
+  <div class="cel-sub" id="celSub"></div>
+  <div class="cel-score" id="celScore"></div>
+  <div style="display:flex;flex-direction:column;gap:8px;width:100%;max-width:260px;margin-top:8px">
+    <button class="btn btn-primary" onclick="replayLast()">繼續挑戰</button>
+    <button class="btn btn-ghost" onclick="showScreen('home')">🏠 回主頁</button>
+  </div>
+</div>
+
+<!-- ===== LEADERBOARD ===== -->
+<div class="screen" id="leaderboard">
+  <div class="screen-header">
+    <button class="back-btn" onclick="showScreen('home')">← 返回</button>
+    <h2>📊 排行榜</h2>
+  </div>
+  <div class="lb-sync-row">
+    <div class="sync-dot offline" id="syncDot"></div>
+    <span id="syncStatus">本機模式</span>
+    <span style="margin-left:auto;cursor:pointer;color:var(--accent4)" onclick="refreshLB()">↻ 重整</span>
+  </div>
+  <div class="lb-tabs" id="lbTabs"></div>
+  <div class="lb-list" id="lbList"></div>
+  <div style="width:100%;max-width:560px;margin:12px auto 0">
+    <button class="btn btn-danger" style="font-size:12px;padding:9px 16px" onclick="if(confirm('清除本機排行榜？')){clearLocalLB();buildLB()}">🗑️ 清除本機記錄</button>
+  </div>
+</div>
+
+<!-- ===== ACHIEVEMENTS ===== -->
+<div class="screen" id="achievements">
+  <div class="screen-header">
+    <button class="back-btn" onclick="showScreen('home')">← 返回</button>
+    <h2>🎖️ 成就獎章</h2>
+  </div>
+  <div class="ach-header">
+    <div class="ach-header-text">已獲得 <b id="achEarned">0</b> / <b id="achTotal">0</b></div>
+  </div>
+  <div class="ach-grid" id="achGrid"></div>
+</div>
+
+<!-- ===== REVIEW ===== -->
+<div class="screen" id="review">
+  <div class="screen-header">
+    <button class="back-btn" onclick="showScreen('home')">← 返回</button>
+    <h2>📋 錯題紀錄</h2>
+  </div>
+  <div class="rev-list" id="revList"></div>
+  <div style="width:100%;max-width:600px;margin:0 auto">
+    <button class="btn btn-danger" style="font-size:12px;padding:9px 16px" onclick="clearWrong()">🗑️ 清除錯題</button>
+  </div>
+</div>
+
+<!-- ===== SETUP ===== -->
+<div class="screen" id="setup">
+  <div class="screen-header">
+    <button class="back-btn" onclick="showScreen('home')">← 返回</button>
+    <h2>⚙️ 設定</h2>
+  </div>
+
+  <div class="setup-section">
+    <h3>🌐 共用排行榜後端（Supabase）</h3>
+    <p class="setup-hint">
+      若要讓不同裝置的玩家共享排行榜，需要設定免費的 Supabase 資料庫。<br>
+      步驟：1. 前往 <strong>supabase.com</strong> 免費註冊 → 2. 建立新專案 → 
+      3. 到 SQL Editor 執行建表指令（下方提供）→ 4. 到 Project Settings → API 複製 URL 和 anon key 貼入下方。
+    </p>
+    <input class="setup-input" id="sbUrl" placeholder="Supabase Project URL（https://xxx.supabase.co）" />
+    <input class="setup-input" id="sbKey" placeholder="Supabase anon public key" />
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-primary" style="font-size:13px;padding:10px 18px" onclick="saveSupabaseConfig()">儲存並測試連線</button>
+      <button class="btn btn-ghost" style="font-size:13px;padding:10px 18px" onclick="showSQLHelper()">📋 複製建表 SQL</button>
+      <button class="btn btn-danger" style="font-size:13px;padding:10px 18px" onclick="clearSupabaseConfig()">清除設定</button>
+    </div>
+    <div class="setup-status" id="sbStatus" style="display:none"></div>
+  </div>
+
+  <div class="setup-section">
+    <h3>👥 玩家資料管理</h3>
+    <p class="setup-hint">目前所有玩家進度儲存於本機。清除後無法復原。</p>
+    <div id="playerDataList" style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px"></div>
+    <button class="btn btn-danger" style="font-size:13px;padding:10px 18px" onclick="clearAllPlayerData()">🗑️ 清除所有玩家本機資料</button>
+  </div>
+
+  <div class="setup-section" id="sqlSection" style="display:none">
+    <h3>📋 Supabase 建表 SQL</h3>
+    <textarea id="sqlCode" readonly style="width:100%;height:160px;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:12px;color:var(--muted);font-size:12px;font-family:monospace;resize:vertical;outline:none"></textarea>
+    <button class="btn btn-ghost" style="font-size:13px;padding:9px 16px;margin-top:8px" onclick="copySQLCode()">📋 複製 SQL</button>
+  </div>
+</div>
+
+<script>
+// =====================================================================
+// DATA
+// =====================================================================
+const QUESTIONS = [{"id":1,"type":"是非題","q":"眼鏡鏡片越厚，對近視防治越有用。","answer":"X","topic":0},{"id":2,"type":"是非題","q":"世界衛生組織(WHO)將近視度數超過500度以上，稱為高度近視。","answer":"O","topic":0},{"id":3,"type":"是非題","q":"趴在桌上寫字，字可以看得比較清楚，對視力比較好。","answer":"X","topic":0},{"id":4,"type":"是非題","q":"平時多接觸大自然，眼睛才會更健康。","answer":"O","topic":0},{"id":5,"type":"是非題","q":"近視(非假性近視)是不可逆的，一旦近視便無法回復。","answer":"O","topic":0},{"id":6,"type":"是非題","q":"近視的成因大多為長時間、近距離及用眼過度所造成。","answer":"O","topic":0},{"id":7,"type":"是非題","q":"眼睛長期承受電子產品螢幕光線直射進入，導致黃斑部發炎、出血，嚴重時恐有失明之虞。","answer":"O","topic":0},{"id":8,"type":"是非題","q":"看書、看電視或使用電腦時，每隔 30 分鐘就要休息 10 分鐘。 ","answer":"O","topic":0},{"id":9,"type":"是非題","q":"在學校祼視視力篩檢結果低於0.8者，學校護理師會請家長帶到眼科診所複檢。","answer":"O","topic":0},{"id":10,"type":"是非題","q":"眼科醫生建議配戴眼鏡來矯正視力，但是覺得戴眼鏡不好看，所以就不戴眼鏡來矯正視力。","answer":"X","topic":0},{"id":11,"type":"是非題","q":"眼睛不用保護就能夠保持健康。","answer":"X","topic":0},{"id":12,"type":"是非題","q":"迪迪的爸爸媽媽視力很健康，所以他們可以2年做一次視力檢查。","answer":"X","topic":0},{"id":13,"type":"是非題","q":"在黑暗中使用手機，對眼睛不會造成任何影響。","answer":"X","topic":0},{"id":14,"type":"是非題","q":"看近物時，眼球的睫狀肌會放鬆。","answer":"X","topic":0},{"id":15,"type":"是非題","q":"長期在光源不足的環境下看書，可能會造成近視。","answer":"O","topic":0},{"id":16,"type":"是非題","q":"陽光可剌激視網膜分泌多巴胺，抑制眼軸伸長，可預防近視發生、延緩度數加深。","answer":"O","topic":0},{"id":17,"type":"是非題","q":"會產生近視的問題，不都是來自父母親的遺傳，還有後天的用眼習慣。","answer":"O","topic":0},{"id":18,"type":"是非題","q":"遠眺時，至少須持續5分鐘才能緩解眼睛的疲勞狀態。","answer":"O","topic":0},{"id":19,"type":"是非題","q":"近視可以雷射處理就好，所以不用太在意。","answer":"X","topic":0},{"id":20,"type":"是非題","q":"小明在進行線上學習時，為了提高學習成效，可以連續2個小時不間斷的使用平板。","answer":"X","topic":0},{"id":21,"type":"是非題","q":"為了響應政府節能減碳，大明決定在房間寫作業時，不管光線是否充足，都不要開燈。","answer":"X","topic":0},{"id":22,"type":"是非題","q":"現在近視雷射手術發達，但手術過後只要過度不當用眼，還是有機會得到近視。","answer":"O","topic":0},{"id":23,"type":"是非題","q":"裸視1.0代表視力是正常的，沒有問題。","answer":"X","topic":0},{"id":24,"type":"是非題","q":"人類不自主的眨眼睛是為了保持眼睛濕潤。","answer":"O","topic":0},{"id":25,"type":"是非題","q":"每天使用3C產品(例如：電腦、電視、電動和手機等）的時間加起來盡量少於1小時 。","answer":"O","topic":0},{"id":26,"type":"是非題","q":"請問會產生近視的問題，全部都是來自父母親的遺傳。","answer":"X","topic":0},{"id":27,"type":"是非題","q":"常在烈日下工作不配戴太陽眼鏡容易造成眼睛白內障。","answer":"O","topic":0},{"id":28,"type":"是非題","q":"每天看電視、電腦螢幕沒有限制，可以依自己想看多久就看多久。","answer":"X","topic":0},{"id":29,"type":"是非題","q":"為了得到好成績，隨時隨地都要學習，所以在汽車上也要用平板進行學習。","answer":"X","topic":0},{"id":30,"type":"是非題","q":"眼睛是靈魂之窗，使用3C，每30分鐘要休息10分鐘。","answer":"O","topic":0},{"id":31,"type":"選擇題","q":"小瑛發現最近黑板上的字都看不清楚，你認為要怎麼做比較合適？","answer":"C","options":{"A":"向同學借眼鏡來看","B":"到眼鏡公司配眼鏡","C":"找合格眼科醫生","D":"瞇著眼睛看"},"topic":0},{"id":32,"type":"選擇題","q":"下列哪一項是保持良好的視力的行為?","answer":"D","options":{"A":"多運動","B":"多吃蔬果","C":"多去戶外走動","D":"以上皆是"},"topic":0},{"id":33,"type":"選擇題","q":"一直低頭玩寶可夢的手機遊戲會造成下列何種視力問題？","answer":"A","options":{"A":"近視","B":"遠視","C":"斜視","D":"色盲"},"topic":0},{"id":34,"type":"選擇題","q":"眼睛能清楚的看近看遠，是藉著何者來調整水晶體的焦距？","answer":"B","options":{"A":"視神經","B":"睫狀肌","C":"瞳孔縮放","D":"視網膜"},"topic":0},{"id":35,"type":"選擇題","q":"平時我們稱為「眼白」的地方，其實是眼睛的哪一部位？","answer":"C","options":{"A":"角膜 ","B":"虹膜","C":"鞏膜","D":"脈絡膜"},"topic":0},{"id":36,"type":"選擇題","q":"請問護眼6招提到，用眼30分鐘，應該要休息幾分鐘？","answer":"B","options":{"A":"5分鐘","B":"10分鐘","C":"15分鐘","D":"20分鐘"},"topic":0},{"id":37,"type":"選擇題","q":"請問下列關於視力保健的敘述何者正確？","answer":"B","options":{"A":"躺在床上看書眼睛比較輕鬆，也比較不會累。","B":"做眼球運動，可以有助於眼睛舒緩。","C":"因為醫療技術進步可以醫治近視，所以不用注意眼睛的保養。","D":"做視力檢查時，只要看不到，我就可以一直往前走，直到看的到為止。"},"topic":0},{"id":38,"type":"選擇題","q":"請問下列哪些行為可以幫助我們遠離惡視力？","answer":"D","options":{"A":"每天戶外活動2-3小時","B":"用眼30分休息10分","C":"每年固定視力檢查1-2次","D":"以上皆是"},"topic":0},{"id":39,"type":"選擇題","q":"請問下列關於近視的敘述何者錯誤?","answer":"C","options":{"A":"近視是身體疾病的一種。","B":"飲食不均衡，可能會影響到眼睛健康。","C":"長時間及近距離使用眼睛，不會造成近視。","D":"近視不會傳染。"},"topic":0},{"id":40,"type":"選擇題","q":"小琳今日去診所治療假性近視，請問下列哪一個行為會是醫生提出的建議?","answer":"A","options":{"A":"按時點散瞳劑","B":"增加用眼的時間","C":"看書時距離越近越好","D":"用手機追劇"},"topic":0},{"id":41,"type":"選擇題","q":"媽媽今天晚餐煮的哪一道菜，最可以幫助家人保護眼睛？　　　　","answer":"A","options":{"A":"紅蘿蔔炒蛋","B":"紅燒肉","C":"炒高麗菜","D":"苦瓜排骨湯"},"topic":0},{"id":42,"type":"選擇題","q":"請問下列哪一個小祕訣無法保護我們的視力？","answer":"C","options":{"A":"電腦安裝護眼程式","B":"選擇閱讀專用檯燈","C":"燈光充足時，仰躺看書","D":"多喝水，藉由排尿的機會，讓眼睛休息"},"topic":0},{"id":43,"type":"選擇題","q":"請問國民健康署所推動「護眼123」其中的「2」是指下列何者?","answer":"A","options":{"A":"未滿2歲避免接觸3C產品","B":"每天不看超過2小時的3C產品","C":"每2年做視力檢查","D":"每週戶外運動2小時"},"topic":0},{"id":44,"type":"選擇題","q":"眼球構造中下列何者可以將影像傳送至大腦？","answer":"C","options":{"A":"視網膜","B":"睫狀肌","C":"視神經","D":"水晶體"},"topic":0},{"id":45,"type":"選擇題","q":"請問哪一個不是高度近視容易導致的眼睛併發症？","answer":"C","options":{"A":"青光眼","B":"視網膜剝離","C":"口腔黏膜病變","D":"黃斑部病變"},"topic":0},{"id":46,"type":"是非題","q":"小銘今年幼兒園中班可以免費半年接受塗氟一次。","answer":"O","topic":1},{"id":47,"type":"是非題","q":"兒童時期的乳齒就算會更換，也要刷牙及定期看牙醫檢查。","answer":"O","topic":1},{"id":48,"type":"是非題","q":"造成牙齦發炎的主要原因是火氣大。","answer":"X","topic":1},{"id":49,"type":"是非題","q":"小朋友的乳牙會換，蛀了沒關係。","answer":"X","topic":1},{"id":50,"type":"是非題","q":"請問造成牙齦發炎的主要原因是口腔清潔不徹底。","answer":"O","topic":1},{"id":51,"type":"是非題","q":"我的牙齒會換一次，新長的牙齒叫恆齒。","answer":"O","topic":1},{"id":52,"type":"是非題","q":"初期齲齒應早點拔除，以防擴散至其他健康的牙齒。","answer":"X","topic":1},{"id":53,"type":"是非題","q":"潔牙時使用的牙膏含有氰化物，有強化琺瑯質的功效，所以，我們要保持每天三次以上的潔牙習慣。","answer":"X","topic":1},{"id":54,"type":"是非題","q":"乳齒齲齒或受到感染會影響到未萌出的恆齒。","answer":"O","topic":1},{"id":55,"type":"是非題","q":"今天沒有吃東西，牙齒很乾淨不用刷牙了。","answer":"X","topic":1},{"id":56,"type":"是非題","q":"吃檳榔的人罹患口腔癌的比例相當高，千萬不要因為好奇去嘗試。","answer":"O","topic":1},{"id":57,"type":"是非題","q":"嬰幼兒的牙齒稱為乳齒，大約有20顆。","answer":"O","topic":1},{"id":58,"type":"是非題","q":"擁有充足的睡眠及規律的運動習慣，有益於正向的情緒。","answer":"O","topic":1},{"id":59,"type":"是非題","q":"窩溝封填可以阻止食物殘渣和細菌的侵入，有效防止齲齒 。","answer":"O","topic":1},{"id":60,"type":"是非題","q":"吃完東西馬上漱口，不刷牙也不會蛀牙。","answer":"X","topic":1},{"id":61,"type":"是非題","q":"使用含氟濃度高於 1,000 ppm的含氟牙膏潔牙，才能強化牙齒砝瑯質，預防齲齒。","answer":"O","topic":1},{"id":62,"type":"是非題","q":"奇奇是個愛乾淨的孩子，每天吃完飯都會刷牙，但他的牙刷刷毛已經刷到岔開了，為了省錢，奇奇的牙刷還可以用的話就繼續用。","answer":"X","topic":1},{"id":63,"type":"是非題","q":"只要刷牙，就能將牙齒完全清潔乾淨。","answer":"X","topic":1},{"id":64,"type":"是非題","q":"潔牙不徹底會形成牙菌斑，甚至導致牙周病。","answer":"O","topic":1},{"id":65,"type":"是非題","q":"刷牙時，牙刷放在牙齒和牙齦交界處呈45度角。","answer":"O","topic":1},{"id":66,"type":"是非題","q":"牙齒每兩年要給牙醫師做一次檢查。","answer":"X","topic":1},{"id":67,"type":"是非題","q":"刷牙就可以清除牙縫污垢，不需要再使用牙線。","answer":"X","topic":1},{"id":68,"type":"是非題","q":"牙齒塗氟和窩溝封填都是牙醫診所提供的口腔保健服務。","answer":"O","topic":1},{"id":69,"type":"是非題","q":"每次看病都要繳交費用，除了掛號費之外，還要繳交健保的部份負擔。","answer":"O","topic":1},{"id":70,"type":"是非題","q":"一般狀況下，應每年做一次定期口腔檢查。","answer":"X","topic":1},{"id":71,"type":"是非題","q":"刷完牙含氟漱口水，至少要等30分鐘後才可吃東西。","answer":"O","topic":1},{"id":72,"type":"是非題","q":"口腔牙齦出血是牙周病的早期徵兆。","answer":"O","topic":1},{"id":73,"type":"選擇題","q":"根據「護牙333」原則，每次潔牙至少需要刷牙幾分鐘? ","answer":"C","options":{"A":"1分鐘","B":"2分鐘","C":"3分鐘以上","D":"隨便"},"topic":1},{"id":74,"type":"選擇題","q":"請問一天中何時刷牙最能保護牙齒?","answer":"B","options":{"A":"起床後","B":"三餐飯後和睡前","C":"放學回家後","D":"運動後"},"topic":1},{"id":75,"type":"選擇題","q":"請問下列關於口腔衛生的觀念何者正確？","answer":"B","options":{"A":"邊看電視、報紙、邊潔牙","B":"即使沒有進食也需潔牙","C":"長期使用漱口藥水潔牙","D":"飯後嚼食口香糖潔牙"},"topic":1},{"id":76,"type":"選擇題","q":"請問下列哪一項不是造成齲齒的原因？","answer":"C","options":{"A":"飲食的數量與頻率","B":"常吃糖果餅乾","C":"長牙的時間","D":"細菌"},"topic":1},{"id":77,"type":"選擇題","q":"如何預防齲齒，請問下列哪一項是錯誤的?","answer":"A","options":{"A":"蛀牙再去看醫生","B":"定期檢查牙齒","C":"用含氟漱口水","D":"用含氟牙膏刷牙"},"topic":1},{"id":78,"type":"選擇題","q":"牙刷無法將牙縫裡的汙垢完全清乾淨時，可利用下列哪項工具來幫忙清潔乾淨？","answer":"C","options":{"A":"牙膏","B":"牙籤","C":"牙線","D":"舌頭"},"topic":1},{"id":79,"type":"選擇題","q":"請問蛀牙侵蝕到哪一層後，會感覺非常疼痛須要做根管治療?","answer":"C","options":{"A":"琺瑯質","B":"象牙質","C":"牙髓腔","D":"頰側面"},"topic":1},{"id":80,"type":"選擇題","q":"請問下列哪一項是牙周病初級症狀?","answer":"D","options":{"A":"牙結石","B":"牙齒搖動","C":"牙齒脫落","D":"牙齦紅腫"},"topic":1},{"id":81,"type":"選擇題","q":"請問當牙齒若撞掉脫離牙床，撿起牙齒需握哪處?","answer":"B","options":{"A":"牙根","B":"牙冠","C":"牙根與牙冠中間","D":"都可以"},"topic":1},{"id":82,"type":"選擇題","q":"請問隨著年齡增長，口腔開始老化，請問中年人牙齒易脫落是下列哪項原因造成的？","answer":"C","options":{"A":"蛀牙","B":"牙結石","C":"牙周病","D":"牙齦炎"},"topic":1},{"id":83,"type":"選擇題","q":"請問關於牙線操作方式下列何者正確?","answer":"D","options":{"A":"牙線在兩手\n指間約1公分","B":"上下刮","C":"牙線刮牙\n面時略呈C字型","D":"以上皆正確"},"topic":1},{"id":84,"type":"選擇題","q":"請問衛福部國健署所提供的「兒童預防保健服務」，是提供未滿幾歲兒童免費健康檢查？","answer":"A","options":{"A":"7歲","B":"8歲","C":"11歲","D":"12歲"},"topic":1},{"id":85,"type":"選擇題","q":"請問6到12歲的小朋友若要做臼齒窩溝封填，請問是要填補以下哪顆牙齒呢？","answer":"B","options":{"A":"第二大臼齒","B":"第一大臼齒","C":"第二小臼齒","D":"第一小臼齒"},"topic":1},{"id":86,"type":"選擇題","q":"一般而言，恆齒的第一大臼齒長出的時間約在何時?","answer":"C","options":{"A":"剛出生的時候即長出","B":"大約在出生六個月","C":"6 歲幼稚園大班或國小一年級","D":"國中一年級青春期"},"topic":1},{"id":87,"type":"選擇題","q":"請問下列哪一項描述是「齒顎矯正」？","answer":"C","options":{"A":"在牙齒上塗氟，預防齲齒","B":"避免嚼碎的食物殘留在牙齒的細溝裡","C":"藉由牙齒矯正器，把牙齒移到理想的位置","D":"利用牙線潔牙"},"topic":1},{"id":88,"type":"選擇題","q":"請問下列哪一項不是牙齒的功能？","answer":"D","options":{"A":"準確發音","B":"咀嚼食物","C":"維持臉型","D":"促進代謝"},"topic":1},{"id":89,"type":"選擇題","q":"請問下列何者是氟化物對牙齒的主要功能? ","answer":"D","options":{"A":"矯正牙齒","B":"美白牙齒","C":"增加牙齒堅硬能力","D":"強化琺瑯質對抗酸能力"},"topic":1},{"id":90,"type":"是非題","q":"堅果（Nuts）是營養價值高的天然食物，可以當作健康零食隨時無限量食用，增加飽足感。","answer":"X","topic":2},{"id":91,"type":"是非題","q":"進行平衡運動的訓練可以預防老年人發生跌倒問題。","answer":"O","topic":2},{"id":92,"type":"是非題","q":"要擁有健康的身體，不僅要有規律作息，還要均衡飲食與培養良好運動習慣。","answer":"O","topic":2},{"id":93,"type":"是非題","q":"「運動很浪費時間，也不是一個好的維持健康的方式」，請問此說法對還是錯？","answer":"X","topic":2},{"id":94,"type":"是非題","q":"請問活動時身體有點累，呼吸會比平常快一些，流一些汗，無法邊活動邊輕鬆唱歌，此運動強度已達中等費力的強度。","answer":"O","topic":2},{"id":95,"type":"是非題","q":"身體高矮胖瘦只是一種外表特徵，跟身體的健康或疾病無關。","answer":"X","topic":2},{"id":96,"type":"是非題","q":"我可以利用下課時間到操場跑步、跳繩，養成運動的好習慣。","answer":"O","topic":2},{"id":97,"type":"是非題","q":"買食物不用評估自己需要吃多少，應多選大份量的食物才吃得飽。","answer":"X","topic":2},{"id":98,"type":"是非題","q":"衛福部把成人的體位分成：過輕、適中、過重、肥胖四種。","answer":"O","topic":2},{"id":99,"type":"是非題","q":"市面上出現的減重藥品，若沒有經過醫師指示而使用，可能導致副作用，甚至死亡。","answer":"O","topic":2},{"id":100,"type":"是非題","q":"鼓勵小朋友的方式有很多，用飲料和零食來獎勵小朋友很受歡迎，卻會造成小朋友身體健康的負擔，所以還是少用較好。","answer":"O","topic":2},{"id":101,"type":"是非題","q":"含糖飲料少喝就好，每天喝二杯沒關係。","answer":"X","topic":2},{"id":102,"type":"是非題","q":"小美說：「只要減少每日的飲食量，就可以成功減重」。","answer":"X","topic":2},{"id":103,"type":"是非題","q":"減重目的是為了讓身體更健康。","answer":"O","topic":2},{"id":104,"type":"是非題","q":"「一天一杯奶茶，可以補充好的鈣質」，請問此說法是對還是錯？","answer":"X","topic":2},{"id":105,"type":"是非題","q":"均衡飲食、多運動才能維持正常的體位。","answer":"O","topic":2},{"id":106,"type":"是非題","q":"少糖、少油、少鹽、多吃蔬果是好的飲食習慣。","answer":"O","topic":2},{"id":107,"type":"是非題","q":"色彩鮮明的糖果加了許多的色素，可以放很久不會壞，所以可以天天大量的吃。","answer":"X","topic":2},{"id":108,"type":"是非題","q":"養成每天運動30分鐘的習慣，除了有助於維持體重，還可以促進骨骼發育。","answer":"O","topic":2},{"id":109,"type":"是非題","q":"體重過輕對健康是不會有危害的，所以不用太過在意。","answer":"X","topic":2},{"id":110,"type":"是非題","q":"一般來說，當體重增加時，我們最常想到的可能是吃過多高熱量的飲食，而運動量太少所造成的情形。","answer":"O","topic":2},{"id":111,"type":"是非題","q":"爸爸身高175公分、體重80公斤、腰圍95公分，爸爸的體位是屬於標準身型。","answer":"X","topic":2},{"id":112,"type":"是非題","q":"只有伸展操運動才可以增加肌肉量與關節柔軟度。","answer":"X","topic":2},{"id":113,"type":"是非題","q":"每個人皆適用相同的運動處方，應該統一使用固定的運動處方。","answer":"X","topic":2},{"id":114,"type":"是非題","q":"「運動處方」是考量個人身體狀況而設計的運動訓練或身體活動的計劃。","answer":"O","topic":2},{"id":115,"type":"是非題","q":"「運動處方」為個人化的設計，因人而異、每人的活動內容皆不同。","answer":"O","topic":2},{"id":116,"type":"是非題","q":"根據最近的研究顯示，運動量可以累積；一天 3 次，每次 10 分鐘，與連續作 30分鐘效果差不多。","answer":"O","topic":2},{"id":117,"type":"是非題","q":"運動可抑制食慾，消耗熱量，有助於避免肥胖的發生。","answer":"O","topic":2},{"id":118,"type":"是非題","q":"良好體適能不單只是身體較能適應生活，還必須能承受激烈運動和突發事件。","answer":"O","topic":2},{"id":119,"type":"是非題","q":"太極拳、慢跑、走路、散步等，皆為適合銀髮族的運動。","answer":"O","topic":2},{"id":120,"type":"是非題","q":"肌肉過度伸展或突然扭曲而造成的傷害稱為「骨折」。","answer":"X","topic":2},{"id":121,"type":"是非題","q":"規律運動的習慣一旦養成，基礎代謝率會降低，身體會有固定的熱量消耗。","answer":"X","topic":2},{"id":122,"type":"是非題","q":"讀書、上班、工作需要攝取高熱量、高糖分食物，以維持工作的精神和體力。","answer":"X","topic":2},{"id":123,"type":"是非題","q":"為了達到有效運動與肌力的增加，兒童在活動時應盡量高強度的重量訓練為主。","answer":"X","topic":2},{"id":124,"type":"是非題","q":"體脂肪率指的是「體內脂肪質量佔整體體重的比率」。","answer":"O","topic":2},{"id":125,"type":"是非題","q":"阿瑋說：雖然我喜歡的BTS(防彈少年)每個都是瘦瘦的，但是我不會使用藥物來達到減肥目的。我會透過正確飲食、規律運動來達到符合我的健康體位，請問這說法是否正確？","answer":"O","topic":2},{"id":126,"type":"是非題","q":"水果對人體來說很健康，我們要多吃，不需要節制。","answer":"X","topic":2},{"id":127,"type":"是非題","q":"白開水與果汁、飲料都有水分，我們可以用多喝其他飲料來補充水分。","answer":"X","topic":2},{"id":128,"type":"是非題","q":"成人健康體位的BMI是介於24 ≦ BMI < 27。","answer":"X","topic":2},{"id":129,"type":"是非題","q":"飲食黃金比例是指：全穀根莖類x3+蔬菜類x2+豆魚肉蛋類x1。","answer":"O","topic":2},{"id":130,"type":"是非題","q":"「過胖或過瘦都不好」，請問這句話對還是錯？","answer":"O","topic":2},{"id":131,"type":"是非題","q":"豆魚蛋肉類富含大量蛋白質，提供人體建造、修補組織以及調節生理功能，但應注意減少油炸品攝取，以紅肉代替白肉，多選擇瘦肉並去除皮脂，避免攝入過多油脂。","answer":"X","topic":2},{"id":132,"type":"是非題","q":"小易最愛吃起司和優格，它們都屬於乳品類食物。","answer":"O","topic":2},{"id":133,"type":"是非題","q":"BMI是指「身體肥胖指數」。\n","answer":"X","topic":2},{"id":134,"type":"是非題","q":"家庭的飲食習慣對個人的影響一定都是好的。","answer":"X","topic":2},{"id":135,"type":"是非題","q":"維持兒童健康體位的三個做法是「健康飲食、身體活動、充足睡眠」。","answer":"O","topic":2},{"id":136,"type":"是非題","q":"運動前30分鐘應該多吃一些高醣類的營養食物。","answer":"X","topic":2},{"id":137,"type":"選擇題","q":"請問下列哪一項不是體適能對學生的重要性？","answer":"D","options":{"A":"維持充足體力來學習","B":"促進身心健康與正常發育","C":"良好生活方式及習慣","D":"提供刺激的生活"},"topic":2},{"id":138,"type":"選擇題","q":"鈣是製造骨骼與牙齒的原料，請問下列何者食物富含鈣質？","answer":"C","options":{"A":"西瓜","B":"肝臟","C":"小魚乾","D":"青菜"},"topic":2},{"id":139,"type":"選擇題","q":"請問下列哪一項食物不屬於水果類？","answer":"B","options":{"A":"蘋果","B":"玉米","C":"香蕉","D":"小番茄"},"topic":2},{"id":140,"type":"選擇題","q":"請問下列哪一項是維持健康體位的方法？","answer":"A","options":{"A":"均衡飲食，適量運動","B":"不吃不喝，久坐不動","C":"大吃大喝，瘋狂運動","D":"節食瘦身，稍微運動"},"topic":2},{"id":141,"type":"選擇題","q":"請問下列有關「健康體位管理」的原則，何者不正確？","answer":"D","options":{"A":"保持正向的身體意象觀念","B":"三餐定時定量、細嚼慢嚥","C":"每週運動5次、每次30分鐘","D":"少吃高纖維的蔬果、糙米、全麥食物"},"topic":2},{"id":142,"type":"選擇題","q":"請問兒童健康體位靠「三寶」，下列何者不是三寶之一？","answer":"D","options":{"A":"健康飲食","B":"身體活動","C":"充足睡眠","D":"高價營養品"},"topic":2},{"id":143,"type":"選擇題","q":"請問「健康的生活型態」不包含下列哪些行為?","answer":"D","options":{"A":"建立合群且積極正向的人際關係","B":"適時做好情緒與壓力的管理","C":"選擇適合自己的運動，並保持規律作息","D":"及時行樂，多吃甜食讓自己身心保持愉快"},"topic":2},{"id":144,"type":"選擇題","q":"請問以下哪個是解渴與健康兼顧的最佳選擇？","answer":"A","options":{"A":"白開水","B":"珍珠奶茶","C":"汽水","D":"玉米濃湯"},"topic":2},{"id":145,"type":"選擇題","q":"請問哪一項不是讓身體健康成長的秘訣？","answer":"A","options":{"A":"每天看3C產品8小時","B":"每天吃五蔬果餐","C":"每日運動1小時","D":"每天睡滿8小時"},"topic":2},{"id":146,"type":"選擇題","q":"請問哪一項是保持健康體位的正確做法？","answer":"B","options":{"A":"每天一杯含糖飲料","B":"每天運動30分鐘","C":"每天吃一塊炸雞排","D":"三餐吃漢堡"},"topic":2},{"id":147,"type":"選擇題","q":"請問以下何種行為可以達到運動效果？","answer":"C","options":{"A":"看電影","B":"打電動","C":"去爬山","D":"吃零食"},"topic":2},{"id":148,"type":"選擇題","q":"請問根據健康體位85110原則，每天要睡足幾小時？","answer":"A","options":{"A":"8小時","B":"5小時","C":"2小時","D":"10小時"},"topic":2},{"id":149,"type":"選擇題","q":"請問下列哪一種類的飲料最健康?","answer":"D","options":{"A":"運動飲料","B":"碳酸飲料","C":"微糖飲料","D":"白開水"},"topic":2},{"id":150,"type":"選擇題","q":"請問下列關於飲食習慣的敘述，哪一項不正確？","answer":"B","options":{"A":"飲食習慣會受到家庭環境的影響","B":"居住的環境不會影響飲食習慣","C":"年齡的不同，飲食習慣會不同","D":"信仰的宗教也會影響飲食習慣"},"topic":2},{"id":151,"type":"選擇題","q":"請問烹煮食物需要具備哪些原則？","answer":"C","options":{"A":"以油炸方式處理","B":"高溫長時間處理","C":"少油、少鹽、少糖","D":" 以滷、醃製方式"},"topic":2},{"id":152,"type":"選擇題","q":"請問要降低肥胖的發生應該要少吃下列哪個食物？","answer":"C","options":{"A":"起司","B":" 蘋果","C":" 炸雞","D":"青菜"},"topic":2},{"id":153,"type":"選擇題","q":"『身體質量指數』可用以判斷健康體位的方式，請問其英文縮寫為何？","answer":"C","options":{"A":"IBM","B":"MBI","C":"BMI","D":"MIB"},"topic":2},{"id":154,"type":"選擇題","q":"請問下列何者符合「健康餐盤」原則中一餐的攝取量？","answer":"D","options":{"A":"水果類：半個拳頭大","B":"蔬菜類：一掌心","C":"乳品類：一杯120c.c","D":"堅果種子類：一茶匙"},"topic":2},{"id":155,"type":"選擇題","q":"請問下列哪一項屬於運動處方的要素?","answer":"B","options":{"A":"運動環境","B":"運動強度","C":"運動藥單","D":"運動數量"},"topic":2},{"id":156,"type":"選擇題","q":"請問下列哪一項為影響「心輸出量」的因素？","answer":"C","options":{"A":"身體總血量","B":"血壓","C":"心跳率","D":"活動時間"},"topic":2},{"id":157,"type":"選擇題","q":"請問下列哪一項是運動時大腦不會分泌的激素？","answer":"D","options":{"A":"多巴胺","B":"血清素","C":"正腎上腺素","D":"葉黃素"},"topic":2},{"id":158,"type":"選擇題","q":"運動時可以提供身體充足的活力，有「能量貨幣」之稱的物質為何?","answer":"B","options":{"A":"WHO","B":"ATP","C":"AFC","D":"FDA"},"topic":2},{"id":159,"type":"選擇題","q":"進行三分鐘登階測驗後，請問以下何者為評估其心肺耐力的最佳指標？","answer":"A","options":{"A":"恢復期較短者","B":"上下臺階次數較多者","C":"運動持續時間較短者","D":"脈搏數較高者"},"topic":2},{"id":160,"type":"是非題","q":"曉華的爺爺原本排定要預約拔牙，因故取消，牙科診所可酌收預約治療檢查費。","answer":"X","topic":3},{"id":161,"type":"是非題","q":"領藥時需核對藥單、藥袋、姓名、藥名、數量是否正確。","answer":"O","topic":3},{"id":162,"type":"是非題","q":"「健保醫療資訊雲端查詢系統」可以有效改善醫師重複開藥、民眾重複吃藥、藥物交互作用的危險和浪費，保障民眾用藥安全。","answer":"O","topic":3},{"id":163,"type":"是非題","q":"小花看病時，最好將病情說得嚴重一點，才會安排更精密的檢查。","answer":"X","topic":3},{"id":164,"type":"是非題","q":"為顧及就醫權益，如因病情需要轉診，病患可指定轉診醫院及醫師。","answer":"X","topic":3},{"id":165,"type":"是非題","q":"健保IC卡具防水功能，如果弄髒了可以用水洗。","answer":"X","topic":3},{"id":166,"type":"是非題","q":"家人看病沒吃完的藥，只要症狀相同也可以拿來吃。","answer":"X","topic":3},{"id":167,"type":"是非題","q":"由於有繳納全民健康保險的費用，所以看醫生就要抱持著不用白不用的心態，就算沒有很嚴重，也要去大醫院就診。","answer":"X","topic":3},{"id":168,"type":"是非題","q":"未納入健保的新住民孕婦在台灣可以申請產前檢查補助。","answer":"O","topic":3},{"id":169,"type":"是非題","q":"「新住民在台灣無法申請健保」請問對還是錯?","answer":"X","topic":3},{"id":170,"type":"是非題","q":"看診時，醫師可以藉由健保卡就可以看到過去的就醫與用藥紀錄。","answer":"O","topic":3},{"id":171,"type":"是非題","q":"「雲端藥歷」的好處並不包括改善醫師重複開藥。","answer":"X","topic":3},{"id":172,"type":"是非題","q":"小美的媽媽生病住院，原本住單人房，之後想轉健保房，醫院可酌收200元轉床費。","answer":"X","topic":3},{"id":173,"type":"是非題","q":"一旦簽署預立醫療決定後，就無法撤回或變更意願。","answer":"X","topic":3},{"id":174,"type":"是非題","q":"住院時，病患手圈上會註記的內容有姓名、生日、病歷號碼、血型、床號等。","answer":"O","topic":3},{"id":175,"type":"是非題","q":"3歲以下兒童就醫，可免除所有部分負擔。","answer":"O","topic":3},{"id":176,"type":"是非題","q":"沒用完的抗生素應該送回廢棄藥物檢收站回收，並繳交廢棄藥物處理費。","answer":"X","topic":3},{"id":177,"type":"是非題","q":"如果發現醫療機構違規廣告，可向縣市衛生局申訴。","answer":"O","topic":3},{"id":178,"type":"是非題","q":"中風病人經過急性治療穩定後，健保無提供住院復健治療服務。","answer":"X","topic":3},{"id":179,"type":"是非題","q":"看病時若有指定醫師或是加掛門診，醫院可要求加收費用。","answer":"X","topic":3},{"id":180,"type":"是非題","q":"部分負擔包含「門診基本部分負擔」和「門診藥品部分負擔」。","answer":"O","topic":3},{"id":181,"type":"是非題","q":"「全民健康保險」標誌中一男一女握手有互相幫忙的意涵。","answer":"O","topic":3},{"id":182,"type":"是非題","q":"全民健保的特色是看病不用負擔任何費用。","answer":"X","topic":3},{"id":183,"type":"是非題","q":"不論都市或鄉村，貧窮或富有都能得到全民健保的照顧，讓我們能在這塊土地上安居樂業。","answer":"O","topic":3},{"id":184,"type":"是非題","q":"門診藥品的「部分負擔」若超過100元，隨著藥費越高，部分負擔費用也會跟著提高。","answer":"O","topic":3},{"id":185,"type":"是非題","q":"小病到住家附近的診所就診，既方便又省時間。","answer":"O","topic":3},{"id":186,"type":"是非題","q":"某病人持轉診單接受急診或門診手術後，首次回診時未攜帶轉診單，仍視同轉診，可享部分負擔費用之優惠。","answer":"O","topic":3},{"id":187,"type":"是非題","q":"未納入健保的新住民懷孕婦女，產前檢查補助內容也包含1次孕婦乙型鏈球菌篩檢。","answer":"O","topic":3},{"id":188,"type":"是非題","q":"二代健保除了依經常性薪資所得計算外，也收取兼職薪資所得的補充保險費。","answer":"O","topic":3},{"id":189,"type":"選擇題","q":"下列哪些情況適合看急診?","answer":"A","options":{"A":"突然意識不清","B":"拉肚子","C":"咳嗽","D":"跌倒擦傷"},"topic":3},{"id":190,"type":"選擇題","q":"小明嘔吐又拉肚子，建議他應該找哪一科醫師看診?","answer":"C","options":{"A":"心臟內科","B":"腎臟內科","C":"腸胃內科","D":"精神科"},"topic":3},{"id":191,"type":"選擇題","q":"下列何項不是小病就近看診所的好處?","answer":"D","options":{"A":"避免長時間等待","B":"就醫的路程較近","C":"減少醫療資源浪費","D":"可拿到較多天的藥"},"topic":3},{"id":192,"type":"選擇題","q":"為了保障用藥安全，下面敘述何者為非？","answer":"D","options":{"A":"須告知醫師是否有特殊疾病","B":"須告知醫師或藥師最近用藥清單","C":"用藥時，有任何不適情形，應主動與醫師或藥師聯絡","D":"症狀減緩，可以自行減少藥量"},"topic":3},{"id":193,"type":"選擇題","q":"請問哪一項是參加全民健保的好處?","answer":"A","options":{"A":"依規定繳納保費後，可得獲得保險醫療照顧","B":"看病可以不給錢","C":"可以常去醫院拿藥","D":"增加醫師的收入"},"topic":3},{"id":194,"type":"選擇題","q":"請問健保IC卡外顯資料不包含哪些?","answer":"D","options":{"A":"照片","B":"出生年月日","C":"身分證字號","D":"身高體重"},"topic":3},{"id":195,"type":"選擇題","q":"曉華的爺爺最近常常胃痛，請問他應該找哪一科醫師檢查?","answer":"B","options":{"A":"心臟內科","B":"腸胃科","C":"神經內科","D":"胸腔內科"},"topic":3},{"id":196,"type":"選擇題","q":"請問「我覺得牙齒有一點痛」，應該如何處理?","answer":"C","options":{"A":"直接到最大的醫院","B":"不理他","C":"附近的牙科診所","D":"聽鄰居的偏方"},"topic":3},{"id":197,"type":"選擇題","q":"請問下列何者是目前台灣醫療制度之發展趨勢?","answer":"B","options":{"A":"自由投保","B":"分級醫療","C":"無轉診制度","D":"醫藥合一"},"topic":3},{"id":198,"type":"選擇題","q":"請問下列何者不是全民健保的服務範圍？","answer":"A","options":{"A":"財物保險","B":"疾病診治","C":"生育事故","D":"意外傷害"},"topic":3},{"id":199,"type":"選擇題","q":"請問關於轉診制度實施的成效，下列何者正確?","answer":"B","options":{"A":"各級醫療機構不分工合作","B":"合理控制醫療支出","C":"增加醫療資源浪費","D":"減少醫療院所財源"},"topic":3},{"id":200,"type":"選擇題","q":"請問二代健保轉診制度包括下列哪一項?","answer":"D","options":{"A":"不開立轉診單","B":"需逐級轉診","C":"不保留名額給轉診病人","D":"特約院所設立轉診櫃台"},"topic":3},{"id":201,"type":"選擇題","q":"請問轉診時不需向醫院索取那一項資料？","answer":"D","options":{"A":"轉診單","B":"轉診病歷摘要","C":"檢驗及影像報告","D":"掛號單"},"topic":3},{"id":202,"type":"選擇題","q":"請問健保署會以何種方式通知有欠費的保險對象？","answer":"A","options":{"A":"掛號郵件通知","B":"電話通知","C":"電子郵件通知","D":"簡訊通知"},"topic":3},{"id":203,"type":"選擇題","q":"請問下列何種狀況可以施打流感疫苗？","answer":"D","options":{"A":"對疫苗過敏","B":"已知對蛋過敏","C":"已知過去接種發生不良反應","D":"輕微流鼻水"},"topic":3},{"id":204,"type":"選擇題","q":"請問下列哪種情況不適合掛急診?","answer":"D","options":{"A":"誤吞硬幣","B":"車禍骨折","C":"劇烈腹痛","D":"過敏鼻塞"},"topic":3},{"id":205,"type":"選擇題","q":"請問「生病找醫師，用藥問藥師」用藥五大核心的哪一項能力？","answer":"C","options":{"A":"清楚表達自己的身體狀況","B":"看清楚藥品標示","C":"與醫師藥師做朋友","D":"做自己身體的主人"},"topic":3},{"id":206,"type":"選擇題","q":"下列何者不是全民健保的功能？","answer":"C","options":{"A":"健保保障民眾可以獲得完整的醫療照顧，安心就醫","B":"可以共同分攤風險，讓大家都受到醫療照顧","C":"可以免費拿到很多藥","D":"給予弱勢族群更多保障"},"topic":3},{"id":207,"type":"選擇題","q":"小華是一個國小三年級的小朋友，最近因為天氣變化大，所以她已經出現咳嗽2天，喉嚨有點痛的情形，他該怎麼辦呢？","answer":"A","options":{"A":"盡快診所就醫","B":"多穿衣服","C":"吃家人之前沒吃完的藥","D":"吃普拿疼就好"},"topic":3},{"id":208,"type":"選擇題","q":"如果健保可以給付的項目，醫療院所還要求自費，請問可以向哪個單位提出申訴請求退費?","answer":"C","options":{"A":"警察局","B":"社會局","C":"在地所屬健保署分區業務組","D":"國稅局"},"topic":3},{"id":209,"type":"選擇題","q":"請問當子宮頸抹片篩檢結果異常時，應至醫院哪個科別就診?","answer":"C","options":{"A":"急診","B":"腸胃科","C":"婦產科","D":"神經科"},"topic":3},{"id":210,"type":"選擇題","q":"請問下列何者不是珍惜醫療資源的做法？","answer":"A","options":{"A":"請醫師多打針","B":"不重複就醫","C":"不要求醫師多開藥","D":"不任意到醫院掛急診"},"topic":3},{"id":211,"type":"選擇題","q":"由醫師專責診療、開立處方，而由藥事專業人員負責調劑及藥物諮詢的醫療型態即所謂的：","answer":"C","options":{"A":"藥品安全掌控","B":"藥品通路管制","C":"醫藥分業","D":"醫藥聯盟"},"topic":3},{"id":212,"type":"選擇題","q":"請問關於使用藥物的方法，下列何者正確?","answer":"D","options":{"A":"醫師指示「飯前」服藥時間為飯前一小時或飯後一小時","B":"醫師指示「飯後」服藥時間為，飯後立即服用或飯前一小時內","C":" 醫師指示「一天三次」飯後服用:是指吃完早餐、午餐、睡前服用","D":"醫師指示「一天一次」是指每天固定同一時間服用"},"topic":3},{"id":213,"type":"選擇題","q":"請問關於「聰明就醫123」的概念，何者是正確的?","answer":"D","options":{"A":"1位熟悉的家庭醫師","B":"不要超過2家院所就醫","C":"不超過3個慢性病追蹤門診","D":"以上皆是對的"},"topic":3},{"id":214,"type":"選擇題","q":"二代健保制度下長期旅居國外的僑民就醫等待期為多久？","answer":"C","options":{"A":"2個月","B":"4個月","C":"6個月","D":"8個月"},"topic":3},{"id":215,"type":"選擇題","q":"健保卡遺失或毀損不能至何處辦理換卡?","answer":"B","options":{"A":"健保署","B":"衛生所","C":"區公所","D":"戶政事務所"},"topic":3},{"id":216,"type":"選擇題","q":"「全民健保行動快易通」APP沒有下列何項功能?","answer":"B","options":{"A":"線上申辦健保卡","B":"醫療費用自動扣款","C":"提供查詢個人健康資料","D":"查詢急診待床"},"topic":3},{"id":217,"type":"是非題","q":"把中藥飲片或是濃縮中藥，存放在陽光照射處沒關係。\n","answer":"X","topic":4},{"id":218,"type":"是非題","q":"阿明重感冒剛好，可以把吃不完的藥，送給正在感冒的小強。","answer":"X","topic":4},{"id":219,"type":"是非題","q":"藥師要把藥袋交給我的時候，為節省時間，不用核對身份，可直接把藥袋給我。","answer":"X","topic":4},{"id":220,"type":"是非題","q":"小鈞家裡發現有未開封的藥品，發現快過有效日期，可以放到網路上販售。","answer":"X","topic":4},{"id":221,"type":"是非題","q":"「紗布是醫療器材」，請問對還是錯？","answer":"O","topic":4},{"id":222,"type":"是非題","q":"「網路可以販售第一級及第二級部分醫療器材」，請問上述說法是否正確？","answer":"O","topic":4},{"id":223,"type":"是非題","q":"「部分醫療器材可以在報紙上刊登廣告販售」，請問上述說法是否正確？","answer":"O","topic":4},{"id":224,"type":"是非題","q":"「衛生棉是醫療器材」，請問對還是錯？","answer":"X","topic":4},{"id":225,"type":"是非題","q":"急救藥與常規用藥，應明顯區隔存放，並醒目標示品名。","answer":"O","topic":4},{"id":226,"type":"是非題","q":"只要是藥都有副作用，所以覺得不舒服就可以吃止痛藥，多喝水就好。","answer":"X","topic":4},{"id":227,"type":"是非題","q":"這次生病醫生開立的咳嗽藥水還剩一半，可以先放冰箱等到下次生病再使用。","answer":"X","topic":4},{"id":228,"type":"是非題","q":"過期的藥物隨意丟棄就好，不必特別處理。","answer":"X","topic":4},{"id":229,"type":"是非題","q":"患有高血壓的爸爸，最近感染了感冒，可以至藥局自行購買成藥服用。 ","answer":"X","topic":4},{"id":230,"type":"是非題","q":"小明說「矯正鏡片」是可以在網路上買到的醫療器材。","answer":"O","topic":4},{"id":231,"type":"是非題","q":"巴斯光年說「耳溫槍」是可以在網路上買到的醫療器材。","answer":"O","topic":4},{"id":232,"type":"是非題","q":"海綿寶寶吃了安眠藥之後還是睡不著，所以他決定再多喝幾杯酒幫助睡眠。","answer":"X","topic":4},{"id":233,"type":"是非題","q":"為了自己的健康，使用中藥時應找專業中醫師、藥師。","answer":"O","topic":4},{"id":234,"type":"是非題","q":"保健食品不是藥品，生病就醫時不需特別告知醫生自己平時有在使用的保健食品。","answer":"X","topic":4},{"id":235,"type":"選擇題","q":"藥品都要領有藥品許可證，請問藥品標示及藥品許可證是由何者核准的？","answer":"B","options":{"A":"經濟部","B":"衛生福利部","C":"科技部","D":"國防部"},"topic":4},{"id":236,"type":"選擇題","q":"請問想賣耳溫槍及血糖機，需具備什麼資格？","answer":"B","options":{"A":"會計師執照","B":"醫療器材販賣許可執照","C":"律師執照","D":"教師執照"},"topic":4},{"id":237,"type":"選擇題","q":"請問藥師依照醫師的處方調劑，藥師指導用藥方法之藥品為何？","answer":"A","options":{"A":"處方藥","B":"草藥","C":"指示藥","D":"成藥"},"topic":4},{"id":238,"type":"選擇題","q":"牙膏含氟量在1500ppm以上者，應以什麼類別做管理?","answer":"B","options":{"A":"一般商品","B":"藥品","C":"含藥化粧品","D":"一般化粧品"},"topic":4},{"id":239,"type":"選擇題","q":"請問須經醫師處方藥物之廣告只能登載於？","answer":"A","options":{"A":"學術性醫療刊物","B":"報紙","C":"期刊","D":"雜誌"},"topic":4},{"id":240,"type":"選擇題","q":"請問如果想確認自己使用的藥物是否為合法藥物，可上哪裡的網站查詢？","answer":"B","options":{"A":"消費者文教基金會","B":"衛生福利部食品藥物管理署","C":"行政院環保署 ","D":"各鄉鎮的區公所"},"topic":4},{"id":241,"type":"選擇題","q":"小如整天咳嗽、頭痛及肌肉痠痛，請問她應該怎麼做才正確？","answer":"D","options":{"A":"看醫生太麻煩，找找家裡有沒有感冒藥吃一下就好","B":"哥哥上禮拜症狀也相同，好像還有剩下的藥可以吃，應該效果差不多","C":"雖然不嚴重但也可能變嚴重，所以請媽媽帶她到醫學中心看醫生最保險","D":"就近到基層診所看醫生了解病情"},"topic":4},{"id":242,"type":"選擇題","q":"阿輝看完醫生後，到隔壁藥局領藥，藥師告訴阿輝幾點用藥須知，請問不包括下列哪一項？","answer":"C","options":{"A":"這次的藥一天三次，飯後服用；喝白開水吃藥","B":"如果出現過敏反應，請醫院給醫生檢查","C":"早上的藥如果忘了吃，請和中午的一起吃","D":"間隔4小時後，如果發燒超過38.5度，可以再吃一包退燒藥"},"topic":4},{"id":243,"type":"選擇題","q":"請問「不需要醫師指示即可自行購買的藥品」稱為什麼？　　","answer":"B","options":{"A":"指示藥　","B":"成藥","C":"處方藥","D":"以上皆非"},"topic":4},{"id":244,"type":"選擇題","q":"請問下列何者為「成藥」？","answer":"C","options":{"A":"普拿疼","B":"眼藥水","C":"萬金油","D":"心臟病用藥"},"topic":4},{"id":245,"type":"選擇題","q":"醫生開的感冒藥，小華吃了1包藥之後，自己感覺身體恢復，請問他怎麼做才正確呢?","answer":"A","options":{"A":"應該依照醫生的囑咐將藥定時吃完。","B":"直接把藥包丟掉，可以不用吃了。","C":"把藥包留著下次等感冒再吃，省下一筆錢。","D":"為了不浪費藥品，把剩下的要一口氣吃完。"},"topic":4},{"id":246,"type":"選擇題","q":"請問下列哪一個人的行為是正確的?","answer":"D","options":{"A":"小娟希望病快一點好，所以一次吃了兩包藥","B":"小俊覺得藥很苦，所以搭配牛奶或果汁吞藥","C":"小琪偶爾在飯前吃藥，偶爾在飯後吃藥","D":"小樂在吃藥之前會先留意藥袋上的說明及注意事項"},"topic":4},{"id":247,"type":"選擇題","q":"根據我國藥品分級制度，藥品區分為幾級？","answer":"A","options":{"A":"3級","B":"2級","C":"4級","D":"5級"},"topic":4},{"id":248,"type":"選擇題","q":"請問下列何者為「醫師處方用藥」？","answer":"B","options":{"A":"綠油精","B":"高血壓藥","C":"普拿疼","D":"綜合維他命"},"topic":4},{"id":249,"type":"選擇題","q":"請問止痛藥丸沒吃完過期了，該怎麼辦？","answer":"A","options":{"A":"把藥混在茶葉、咖啡渣後與一般垃圾一起清除","B":"拿去資源回收車回收","C":"把藥丟到水槽中沖掉","D":"把藥丟到馬桶裡"},"topic":4},{"id":250,"type":"選擇題","q":"請問申請處方藥廣告核准後，可以刊登在哪裡?","answer":"C","options":{"A":"報紙","B":"電視","C":"學術性醫療刊物","D":"電台"},"topic":4},{"id":251,"type":"選擇題","q":"請問關於點眼藥水的方式，何者錯誤?","answer":"D","options":{"A":"先點藥水再點藥膏","B":"輕閉眼，轉動眼球讓藥分布均勻","C":"使用兩瓶眼藥水，中間需間隔5分鐘","D":"將藥水點在角膜上吸收效果最好"},"topic":4},{"id":252,"type":"選擇題","q":"真黑心有限公司欲送審「酒精棉片」醫療器材廣告，下列何種廣告內容不屬於審查範圍?","answer":"D","options":{"A":"清潔傷口","B":"含75%酒精","C":"無菌包裝","D":"清潔鏡片"},"topic":4},{"id":253,"type":"選擇題","q":"請問常見非處方止痛藥－非類固醇類消炎止痛藥（NSAIDS）」（布洛芬）沒有哪個功能?","answer":"D","options":{"A":"消炎","B":"止痛","C":"退燒","D":"抗過敏"},"topic":4},{"id":254,"type":"選擇題","q":"請問「藥物標示」應該要由下列哪個單位貼標？","answer":"B","options":{"A":"產品申請商(非製造廠)","B":"藥物製造廠","C":"家庭代工即可","D":"經銷商"},"topic":4},{"id":255,"type":"是非題","q":"酗酒容易造成情緒不穩定，可能造成家庭暴力。","answer":"O","topic":5},{"id":256,"type":"是非題","q":"吸菸會破壞身體組織，引發疾病。","answer":"O","topic":5},{"id":257,"type":"是非題","q":"網路傳言說電子煙、加熱式菸品沒有二手、三手煙問題，請問這種說法是否正確？","answer":"X","topic":5},{"id":258,"type":"是非題","q":"吃不加添加物的新鮮檳榔果實是不會罹癌的。","answer":"X","topic":5},{"id":259,"type":"是非題","q":"國小校園的廁所不是公開場合，所以是可以吸菸的。","answer":"X","topic":5},{"id":260,"type":"是非題","q":"青少年吸菸，就是代表成熟或勇敢的表現。","answer":"X","topic":5},{"id":261,"type":"是非題","q":"阿公說：「冬天到了，天氣寒冷，只要嚼檳榔就可以取暖，讓身體暖和起來。」所以天氣冷時，可以多嚼檳榔禦寒。","answer":"X","topic":5},{"id":262,"type":"是非題","q":"根據「兒童及少年福利與權益保障法」，賣檳榔給18歲以下的少年或小孩是違法的行為。","answer":"O","topic":5},{"id":263,"type":"是非題","q":"如果發現電子煙含有毒品，我們可以依據「毒品危害防制條例」來處罰。","answer":"O","topic":5},{"id":264,"type":"是非題","q":"小明提醒爸爸，不能邊開車(騎車)邊吸香菸，不然違反「道路交通管理處罰條例」。","answer":"O","topic":5},{"id":265,"type":"是非題","q":"找尋替代檳榔的物品及健康飲食等都是戒除檳榔的方法之一。","answer":"O","topic":5},{"id":266,"type":"是非題","q":"口腔癌為臺灣十大癌症死因之一。","answer":"O","topic":5},{"id":267,"type":"是非題","q":"電子煙對人體有害，不要輕易嘗試。","answer":"O","topic":5},{"id":268,"type":"是非題","q":"電子煙會釋出甲醛、乙醛、超細微粒、重金屬等有毒、致癌物質，可能引發阻塞性細支氣管炎，及造成腦、心、肺、肝、腎等器官損害，且有吸食成癮、二手菸及三手菸問題。","answer":"O","topic":5},{"id":269,"type":"是非題","q":"吸菸的年齡越早，對身體的危害越大。","answer":"O","topic":5},{"id":270,"type":"是非題","q":"吸菸會造成牙齒、手指變黃的現象。","answer":"O","topic":5},{"id":271,"type":"是非題","q":"當戒癮復發的時候，可以深呼吸、慢慢喝杯冷開水，來降低吸菸的衝動。","answer":"O","topic":5},{"id":272,"type":"是非題","q":"石灰、荖花等常被當成檳榔的配料，對身體健康也是有害的。","answer":"O","topic":5},{"id":273,"type":"是非題","q":"吸菸、吃檳榔的行為會增加罹患口腔癌的機會。","answer":"O","topic":5},{"id":274,"type":"是非題","q":"吸菸容易造成身體多數臟器受損，應該要勇於拒菸。","answer":"O","topic":5},{"id":275,"type":"是非題","q":"吸菸會影響身體，造成身體損壞，但是電子煙就不會影響我們的健康。","answer":"X","topic":5},{"id":276,"type":"是非題","q":"小美跟我說加熱式菸品是新產品，所以相較於其它菸品是比較健康的。","answer":"X","topic":5},{"id":277,"type":"是非題","q":"計程車屬大眾運輸工具，所以車內應該全面禁菸。","answer":"O","topic":5},{"id":278,"type":"是非題","q":"計程車內沒有乘客的時候，司機是可以吸菸的。","answer":"X","topic":5},{"id":279,"type":"是非題","q":"菸品中的菸焦油，會讓吸菸者有上癮現象。","answer":"X","topic":5},{"id":280,"type":"是非題","q":"吸菸時，有70%的菸焦油會囤積於肺部中，進而損害器官的功能。","answer":"O","topic":5},{"id":281,"type":"是非題","q":"青少年吸菸可以增加氧的代謝量，進而讓體能表現更好。","answer":"X","topic":5},{"id":282,"type":"是非題","q":"女生於懷孕期間可以適量飲酒是沒有關係的，反而有助胎兒的成長。","answer":"X","topic":5},{"id":283,"type":"是非題","q":"戒菸專線0800-531531可以免費提供戒菸諮詢服務。","answer":"X","topic":5},{"id":284,"type":"是非題","q":"我們在KTV、MTV的包廂內是可以吸菸的。","answer":"X","topic":5},{"id":285,"type":"是非題","q":"在小學教室走廊通風的地方抽吸菸是不違法的。","answer":"X","topic":5},{"id":286,"type":"是非題","q":"不含有尼古丁的電子煙，就不會危害身體？","answer":"X","topic":5},{"id":287,"type":"是非題","q":"三手菸指的是菸品燃燒後和空氣中的灰塵等結合的毒性物質。 ","answer":"O","topic":5},{"id":288,"type":"是非題","q":"戒菸以後味覺、新陳代謝都會變好，要吃蔬菜水果、多運動，以免變胖。","answer":"O","topic":5},{"id":289,"type":"是非題","q":"看到有人在禁菸場所吸菸，可以撥打申訴專線0800-531-531。","answer":"O","topic":5},{"id":290,"type":"是非題","q":"懷孕的婦女吸入二手菸有可能會導致流產或早產。","answer":"O","topic":5},{"id":291,"type":"是非題","q":"二手菸因為燃燒不完全，所以不會產生更多的致癌物質？","answer":"X","topic":5},{"id":292,"type":"是非題","q":"兒童及青少年吸菸，可能造成注意力不集中、生長遲緩的情形。","answer":"O","topic":5},{"id":293,"type":"是非題","q":"請問想戒菸時可利用電子煙取代? ","answer":"X","topic":5},{"id":294,"type":"是非題","q":"香菸中的尼古丁會傷害孩子大腦的前額葉表層。","answer":"O","topic":5},{"id":295,"type":"選擇題","q":"下列哪一項不是吸菸影響呼吸系統的現象?","answer":"C","options":{"A":"易產生肺氣腫或慢性肺炎","B":"常有咳嗽與咳痰的情形","C":"氣管纖毛擺動快速","D":"體力變差，容易喘不過氣"},"topic":5},{"id":296,"type":"選擇題","q":"請問青少年可以利用以下何種危害健康的證據，拒絕吸菸？","answer":"C","options":{"A":"吸菸會讓牙齒更健康","B":"吸菸會幫助身高長高","C":"吸菸會讓大腦缺氧影響學習","D":"吸菸會幫助減肥"},"topic":5},{"id":297,"type":"選擇題","q":"媽媽常在家中吸菸，這可能會對兒童造成什麼影響？","answer":"B","options":{"A":"學習能力變好","B":"誘發氣喘","C":"免疫力增強","D":"專注力提昇"},"topic":5},{"id":298,"type":"選擇題","q":"菸害防制法規範未滿幾歲的人不得吸菸？","answer":"D","options":{"A":"14歲","B":"16歲","C":"18歲","D":"20歲"},"topic":5},{"id":299,"type":"選擇題","q":"在禁菸場所吸菸會如何？","answer":"B","options":{"A":"只要沒人看到就沒有違法","B":"違反菸害防制法規定，會被罰2,000至10,000元","C":"趕快吸一吸，當作沒事","D":"只要滿18歲就不會被處罰"},"topic":5},{"id":300,"type":"選擇題","q":"近年來民眾意識到吸菸對於人體的危害，愈來愈多地方限制吸菸，根據菸害防制法的規定，請問下列共有幾個地方不可以吸菸？(甲)計程車　(乙)車站　(丙)郵局　(丁)電梯廂內。　","answer":"D","options":{"A":"1個","B":"2個","C":"3個","D":"4個"},"topic":5},{"id":301,"type":"選擇題","q":"下列哪一種人有拒絕吸二手或三手菸的權利？","answer":"D","options":{"A":"哥哥","B":"爸爸","C":"媽媽","D":"所有人"},"topic":5},{"id":302,"type":"選擇題","q":"下列何者不是吸菸所導致的疾病？","answer":"D","options":{"A":"肺癌","B":"高血壓","C":"心臟病","D":"愛滋病"},"topic":5},{"id":303,"type":"選擇題","q":"請問依菸害防制法規定，菸品不得販賣給幾歲以下之青少年？","answer":"D","options":{"A":"12歲","B":"16歲","C":"18歲","D":"20歲"},"topic":5},{"id":304,"type":"選擇題","q":"請問下列對於電子煙的描述何者錯誤？","answer":"D","options":{"A":"電子煙不含焦油。","B":"內含許多風味劑。","C":"卡閘可能會參雜毒品。","D":"無二手菸和三手菸的問題。"},"topic":5},{"id":305,"type":"選擇題","q":"請問嚼食檳榔對身體的影響不包括下列何者？","answer":"D","options":{"A":"易罹患口腔癌","B":"引發牙周病","C":"引起顳顎關節疼痛","D":"提高消化機能促進腸胃吸收"},"topic":5},{"id":306,"type":"選擇題","q":"請問吸菸會對我們胃的消化能力造成什麼影響？","answer":"A","options":{"A":"變差","B":"變好","C":"不變","D":"時好時壞"},"topic":5},{"id":307,"type":"選擇題","q":"當面對朋友邀請吃檳榔，請問怎麼做才是最適合的？","answer":"D","options":{"A":"開心接受才是好朋友。","B":"不好拒絕別人的好意，吃一次也沒關係。","C":"再找其他人來一起吃比較開心。","D":"態度堅定且婉轉拒絕。"},"topic":5},{"id":308,"type":"選擇題","q":"當我們要告訴家人不要過量飲酒，下列哪一個選項錯誤？","answer":"C","options":{"A":"飲酒後會增加心跳速率，長期會產生心血管疾病","B":"飲酒後會讓人失去謹慎控制能力","C":"懷孕婦女影響會讓胎兒生長進度超前","D":"酒精會增加肝臟負擔"},"topic":5},{"id":309,"type":"選擇題","q":"請問下列何者不是喝酒的壞處?","answer":"C","options":{"A":"增加罹患癌症的風險","B":"喝過量的酒會導致高血壓","C":"維持好的記憶力","D":"大腦判斷及反應時間變慢"},"topic":5},{"id":310,"type":"選擇題","q":"下列哪一項可能成為現在青少年吸菸新的入門物質？","answer":"C","options":{"A":"電腦","B":"電玩","C":"電子煙","D":"電子書"},"topic":5},{"id":311,"type":"選擇題","q":"如果學生吸菸，造成的影響是什麼？","answer":"D","options":{"A":"促進生長發育","B":"提升體能表現","C":"提高學習效果","D":"注意力不集中"},"topic":5},{"id":312,"type":"選擇題","q":"如果你在學校裡看到其他學生在吸菸，下面哪一個做法較為適當？","answer":"B","options":{"A":"加入他們一起吸菸","B":"趕快去報告老師","C":"趕快離開，裝作沒看到","D":"以後盡量不要跟他們在一起"},"topic":5},{"id":313,"type":"選擇題","q":"請問下列何者是免費戒菸專線?","answer":"A","options":{"A":"0800-636363","B":"0800-254254","C":"0800-565656","D":"0800-885885"},"topic":5},{"id":314,"type":"選擇題","q":"許多人說飲酒會影響肝臟，關於這個說法下列敘述何者錯誤？","answer":"B","options":{"A":"肝臟會協助代謝酒精中有害物質","B":"飲酒過度會讓肝臟充滿活性","C":"肝臟具有解毒功能","D":"過度飲酒可能會導致肝硬化"},"topic":5},{"id":315,"type":"選擇題","q":"小賢今年12歲，如果爸爸拿菸給他吸，爸爸會受到什麼處罰？","answer":"B","options":{"A":"罰款2千~1萬元","B":"罰款1萬~5萬元","C":"處一年以下有期徒刑","D":"沒有違法，不用處罰"},"topic":5},{"id":316,"type":"選擇題","q":"在臺灣，每年因為菸害而死亡的人數超過多少人？","answer":"D","options":{"A":"三千人","B":"五千人","C":"一萬人","D":"兩萬人"},"topic":5},{"id":317,"type":"選擇題","q":"阿強看到公車上有人吸菸，他可以撥打哪一個菸害申訴專線？","answer":"D","options":{"A":"1922","B":"1995","C":"0800-636363","D":"0800-531531"},"topic":5},{"id":318,"type":"選擇題","q":"菸害防制法沒有規定哪種對象是不可以吸菸的？","answer":"D","options":{"A":"讀國中的學生","B":"懷孕的婦女","C":"讀小學的學生","D":"65歲以上老人"},"topic":5},{"id":319,"type":"選擇題","q":"菸熄滅後在環境中殘留的污染物，這種菸害稱為什麼?","answer":"C","options":{"A":"一手菸","B":"二手菸","C":"三手菸","D":"四手菸"},"topic":5},{"id":320,"type":"選擇題","q":"下列何者被聯合國世界衛生組織列為「頭號致癌物質」？","answer":"B","options":{"A":"一氧化碳","B":"二手菸","C":"石灰","D":"泡麵"},"topic":5},{"id":321,"type":"選擇題","q":"依照規定，幾人以上的室內工作場合不得吸菸？","answer":"B","options":{"A":"2人","B":" 3人","C":"5人","D":"7人"},"topic":5},{"id":322,"type":"選擇題","q":"請問吸菸會對我們的血壓造成什麼影響？","answer":"B","options":{"A":"下降","B":"上升","C":"不變","D":"不一定會影響"},"topic":5},{"id":323,"type":"選擇題","q":"請問檳榔中的哪一部份含致癌成分？","answer":"A","options":{"A":"每個部份都有","B":"檳榔子的部份","C":"白灰及紅灰部分","D":"荖花、荖葉部份"},"topic":5},{"id":324,"type":"選擇題","q":"小豪看到電子煙業者主打自家所販售的煙油「合法安全、不含尼古丁」，請問關於這句話?","answer":"C","options":{"A":"錯誤。業者應提供通過檢驗的許可證字號才可標榜合法。","B":"錯誤。電子煙油中不可能沒有含有尼古丁，業者在說謊。","C":"錯誤。即使不含有尼古丁，煙油中仍有許多種有害物質。","D":"正確。電子煙業者標示代表安全零傷害。"},"topic":5},{"id":325,"type":"選擇題","q":"當看到有人嚼食檳榔時，希望透過倡議宣導讓對方戒除，我們可以提供的證據中何者錯誤？","answer":"A","options":{"A":"單吃檳榔果實不會罹癌，因此若要嚼食，不要包紅灰、荖花","B":"常吃檳榔易磨損牙齒，造成牙周病","C":"嚼食檳榔易導致口腔癌","D":"嚼食檳榔容易引起食道癌"},"topic":5},{"id":326,"type":"選擇題","q":"丁丁在網路上蒐集新聞案件，發現飲酒可能造成許多危害，請問何者不是丁丁可能看到的報導？","answer":"C","options":{"A":"酒駕肇事","B":"酗酒釀家庭暴力","C":"長期飲酒增強免疫力","D":"飲酒導致肝硬化"},"topic":5},{"id":327,"type":"選擇題","q":"「菸害防制法」規定，幾人以上之室內公共場所全面禁菸？","answer":"B","options":{"A":"2人","B":"3人","C":"5人","D":"10人"},"topic":5},{"id":328,"type":"選擇題","q":"香菸熄滅後在環境中殘留在頭髮、地毯等各種物體表面。請問這是屬於幾手菸？","answer":"C","options":{"A":"一手菸","B":"二手菸","C":"三手菸","D":"以上皆非"},"topic":5},{"id":329,"type":"選擇題","q":"請問有關口腔癌篩檢說明，下列何者錯誤？","answer":"D","options":{"A":"國民健康署補助30歲以上嚼檳榔（含已戒檳榔）或吸菸民眾每2年1次免費檢查。","B":"國民健康署18至未滿30歲嚼檳榔（含已戒檳榔）原住民，每2年1次口腔黏膜檢查。","C":"口腔癌篩檢可至健保特約具牙科、耳鼻喉科之醫療院所檢查。","D":"國民健康署補助有口腔癌家族史的人每年1次口腔黏膜檢查。"},"topic":5},{"id":330,"type":"選擇題","q":"請問依法規定，幾歲不得吸菸及購買菸品？","answer":"A","options":{"A":"20歲以下","B":"18歲以下","C":"30歲以下","D":"45歲以下"},"topic":5},{"id":331,"type":"選擇題","q":"依衛福部國健署對於國人飲用酒精的建議，每日男性不宜超過幾個單位的飲酒量？(1單位約為10克酒精、相當於1瓶啤酒）。","answer":"B","options":{"A":"1單位","B":"2單位","C":"3單位","D":"4單位"},"topic":5},{"id":332,"type":"選擇題","q":"依衛福部國健署對於國人飲用酒精的建議，每日女性不宜超過幾個單位的飲酒量？(1單位約為10克酒精、相當於1瓶啤酒）。","answer":"A","options":{"A":"1單位","B":"2單位","C":"3單位","D":"4單位"},"topic":5},{"id":333,"type":"選擇題","q":"依據現行的菸害防制法，菸品包裝上的「健康警示圖文」應標示於菸盒正反面上，且至少占百分之幾的面積？","answer":"C","options":{"A":"0.3","B":"0.4","C":"0.5","D":"0.6"},"topic":5},{"id":334,"type":"選擇題","q":"請問下列何者是吸菸對於消化系統的影響？","answer":"A","options":{"A":"胰臟癌","B":"心肌梗塞","C":"骨質疏鬆症","D":"慢性肺阻塞"},"topic":5},{"id":335,"type":"是非題","q":"請問接種人類乳突病毒(HPV) 疫苗後，可以馬上離開。","answer":"X","topic":6},{"id":336,"type":"是非題","q":"女生月經期間的洗澡方式，應使用盆浴而不是淋浴。","answer":"X","topic":6},{"id":337,"type":"是非題","q":"愛滋病能透過被蚊蟲叮咬而傳染。","answer":"X","topic":6},{"id":338,"type":"是非題","q":"人類乳突病毒疫苗(HPV)可以治療子宮頸癌。","answer":"X","topic":6},{"id":339,"type":"是非題","q":"懷孕期間孕婦吸菸易造成流產、早產等危險性。","answer":"O","topic":6},{"id":340,"type":"是非題","q":"對於被性騷擾的被害人，我們應該請他詳細描述經過與表露自己心情，才能對症下藥。","answer":"X","topic":6},{"id":341,"type":"是非題","q":"請問，卵巢、子宮與陰道都是女性生殖系統中的內生殖器。","answer":"O","topic":6},{"id":342,"type":"是非題","q":"了解傳染病的成因、傳播途徑、防疫措施和自我照顧的方法，能有效預防。","answer":"O","topic":6},{"id":343,"type":"是非題","q":"與網友約會，應由家人或朋友陪伴，以確保安全。","answer":"O","topic":6},{"id":344,"type":"是非題","q":"如果和愛滋病患共用針具、輸血，會增加被傳染的可能性。","answer":"O","topic":6},{"id":345,"type":"是非題","q":"青春期的汗腺和皮脂腺特別旺盛，所以要少吃油炸及刺激性食物。","answer":"O","topic":6},{"id":346,"type":"是非題","q":"男生進入青春期的時間通常比女生早，大約在10～14歲之間；女生則是在12～17歲之間。","answer":"X","topic":6},{"id":347,"type":"是非題","q":"性別上的刻板印象，可能會限制個人的發展，跳脫性別刻板印象的束縛，才更能發揮自己的潛能。","answer":"O","topic":6},{"id":348,"type":"是非題","q":"小明的爺爺今年50歲是位健康的老人，所以可以去捐血。","answer":"O","topic":6},{"id":349,"type":"是非題","q":"指透過語言、肢體或其他暴力，對於他人之性別特徵、性別特質、性傾向或性別認同進行貶抑、攻擊或威脅之行為，稱之為性騷擾。","answer":"X","topic":6},{"id":350,"type":"是非題","q":"民眾可以利用捐血來進行愛滋病毒的篩檢。","answer":"X","topic":6},{"id":351,"type":"是非題","q":"患者感染愛滋病病毒後，潛伏期可高達10至15年。","answer":"O","topic":6},{"id":352,"type":"是非題","q":"從網路獲取的「性」知識是網友的親身經歷，但不一定都是正確的。","answer":"O","topic":6},{"id":353,"type":"是非題","q":"要檢驗是否罹患愛滋病需要驗血，無法從表面判斷。","answer":"O","topic":6},{"id":354,"type":"是非題","q":"隨著網路普及，交友軟體氾濫，吸引充滿「好奇心」、「性衝動」、「缺乏性健康觀念」的年輕人，增加感染性傳染病的風險。","answer":"O","topic":6},{"id":355,"type":"是非題","q":"愛滋病毒是透過血液或體液接觸黏膜或皮膚傷口而傳染，例如：母乳。","answer":"O","topic":6},{"id":356,"type":"選擇題","q":"以下哪一種方法可以預防性病又可以預防懷孕?","answer":"C","options":{"A":"手術","B":"性行為後洗澡","C":"使用保險套","D":"避孕藥"},"topic":6},{"id":357,"type":"選擇題","q":"平均而言，女生的青春期發生的年齡來得比男生：","answer":"C","options":{"A":"晚","B":"一樣","C":"早","D":"無法比較"},"topic":6},{"id":358,"type":"選擇題","q":"小芳長得非常甜美，某日在西門町遇到一位男子，長相斯文，該男子宣稱就讀某大學，因為要拍攝畢業作品，需要路人入鏡，請小芳幫忙。小芳心想助人為快樂之本，於是答應，未料，該名男子竟將小芳帶往某大樓工地加以性侵得逞。如果時光倒流，小芳如何避免被侵害？","answer":"B","options":{"A":"能成為他人作品的內容，是很難得的機會，只要到時候隨機應變就好了。","B":"拒絕與陌生人進入人跡罕見的地方，幫助他人時，最好有同伴隨行。","C":"因為對方一直拜託，好難拒絕，所以即使不願意也要勉強答應。","D":"不用想太多，這種倒楣的事，不會發生在自己身上。"},"topic":6},{"id":359,"type":"選擇題","q":"性侵害的加害人如果是我的親人，我該如何處理?","answer":"A","options":{"A":"告訴學校老師、主任或報案","B":"忍耐不說","C":"只跟好朋友說","D":"快速忘記"},"topic":6},{"id":360,"type":"選擇題","q":"女性在哪些年齡懷孕，易導致高危險妊娠？","answer":"D","options":{"A":"18歲之後，35歲之前","B":"20歲之後，30歲之前","C":"20歲以後，25歲之前","D":"18歲之前，35歲之後"},"topic":6},{"id":361,"type":"選擇題","q":"下列何者不是愛滋病的傳播方式？","answer":"B","options":{"A":"母子垂直傳染","B":"擁抱","C":"性行為傳染","D":"血液傳染"},"topic":6},{"id":362,"type":"選擇題","q":"隔壁班的男生寫情書給我，說他很喜歡我，作夢都想親我，連經過他們班上，他們同學就鬼吼鬼叫，還畫出不雅的圖片，我覺得很不舒服，請問這樣可以算是?","answer":"A","options":{"A":"性騷擾","B":"性侵害","C":"性霸凌","D":"強制性交"},"topic":6},{"id":363,"type":"選擇題","q":"懷孕初期感染了何種疾病會使胎兒畸型？","answer":"C","options":{"A":"小兒麻痺症","B":"B型肝炎","C":"德國麻疹","D":"愛滋病"},"topic":6},{"id":364,"type":"選擇題","q":"接觸到愛滋病毒感染者的什麼東西，有可能被傳染？","answer":"C","options":{"A":"手腳","B":"口水","C":"血液","D":"毛髮"},"topic":6},{"id":365,"type":"選擇題","q":"感染愛滋病病毒(HIV病毒)後，空窗期間仍無法經由血液驗出HIV病毒抗體，此段空窗期大約多久？","answer":"B","options":{"A":"3-12 天","B":"3~12週","C":"6-12 月","D":"6-12 年"},"topic":6},{"id":366,"type":"選擇題","q":"男生在睡夢不自覺將精液排出體外的現象稱之為？","answer":"A","options":{"A":"夢遺","B":"夜尿","C":"月經來潮","D":"懷孕"},"topic":6},{"id":367,"type":"選擇題","q":"有關性騷擾的敘述，下列哪一項正確？","answer":"D","options":{"A":"得碰觸到身體隱私部位才算性騷擾","B":"一定是陌生人所為","C":"受到性騷擾最好裝作沒發生過，以免引起不必要的糾紛","D":"受到性騷擾可以請師長或警察協助處理"},"topic":6},{"id":368,"type":"選擇題","q":"愛滋病毒使用藥物控制的目的是什麼?","answer":"A","options":{"A":"延緩發病","B":"縮短潛伏期","C":"延長空窗期","D":"縮短空窗期"},"topic":6},{"id":369,"type":"選擇題","q":"AIDS俗稱愛滋病，是哪一種疾病的縮寫？","answer":"A","options":{"A":"後天免疫缺乏症候群","B":"先天免疫缺乏症候群","C":"嚴重急性呼吸道症候群","D":"創傷後壓力症候群"},"topic":6},{"id":370,"type":"選擇題","q":"青春期發展部分，以下何者不是第二性徵？","answer":"A","options":{"A":"生殖器官 ","B":"男性長鬍鬚、腋毛","C":"女性乳房發育","D":" 男性長喉結"},"topic":6},{"id":371,"type":"選擇題","q":"有關女性月經的敘述，下列哪一個選項是正確的？","answer":"D","options":{"A":"月經週期固定為40天","B":"每個人的月經週期都是一樣的","C":"經期通常持續28天","D":"月經是因為子宮內膜剝離，形成經血"},"topic":6},{"id":372,"type":"選擇題","q":"下列關於女性生殖器官清潔及保健行為，何者不正確?","answer":"B","options":{"A":"洗澡清洗外陰部，並用毛巾擦乾","B":"上廁所使用衛生紙時，由後往前擦拭","C":"記錄自己的月經週期","D":"每天更換乾淨的內衣褲"},"topic":6},{"id":373,"type":"選擇題","q":"下列哪一種行為會構成性騷擾？　","answer":"C","options":{"A":"面帶微笑","B":"指導異性寫功課","C":"故意觸摸別人的身體","D":"取笑別人是笨蛋"},"topic":6},{"id":374,"type":"選擇題","q":"若接觸到色情資訊時，下列的描述何者是不正確的作法？","answer":"D","options":{"A":"資訊未經證實，不輕易相信","B":"分析這些資訊的來源與目的","C":"與師長討論並傾聽他們的看法","D":"不需求證並善加利用訊息"},"topic":6},{"id":375,"type":"選擇題","q":"請問下列何者不是高風險孕產婦健康風險因子？","answer":"B","options":{"A":"多胞胎","B":"未滿20歲懷孕","C":"藥物濫用","D":"嚼檳榔與吸菸"},"topic":6},{"id":376,"type":"是非題","q":"心理健康的人不一定各方面 都有良好表現，但在生活中要能正確認識自我， 積極面對生活挑戰。","answer":"O","topic":7},{"id":377,"type":"是非題","q":"焦慮症心理疾病會伴隨著肌肉緊繃、容易疲累等身體症狀。","answer":"O","topic":7},{"id":378,"type":"是非題","q":"若注意到有人透漏想自殺訊息時，不要忽視訊息，建議帶其求助專業人員。","answer":"O","topic":7},{"id":379,"type":"是非題","q":"憂鬱症是一種心理疾病，並不會影響正常的食慾和睡眠狀況。","answer":"X","topic":7},{"id":380,"type":"是非題","q":"設身處地體貼他人感受，是尊重他人的行為。","answer":"O","topic":7},{"id":381,"type":"是非題","q":"跟家人進行溝通時，委婉表達自己的需求比較適當。","answer":"O","topic":7},{"id":382,"type":"是非題","q":"在團隊中我們應該尊重每個人的興趣與能力，發揮大家特有的長處，而非一昧的強調性別。","answer":"O","topic":7},{"id":383,"type":"是非題","q":"心理諮商是一種專業的服務，所以只要接受了心理諮商就表示心理生病了。","answer":"X","topic":7},{"id":384,"type":"選擇題","q":"下列對「精神病患」何者敘述錯誤？","answer":"A","options":{"A":"精神病患都是具有暴力傾向、隨時會有傷害別人的可能性","B":"精神病患有身為人的尊嚴與價值","C":"精神病患有權利享有社會資源及設施","D":"精神病患享有基本的人權"},"topic":7},{"id":385,"type":"選擇題","q":"婷婷：「最好的朋友要轉學，之後可能很難見面了。」這是生活中常見的哪一項壓力來源？","answer":"D","options":{"A":"不良的家庭關係","B":"不利的個人性格","C":"繁重的學校課業","D":"生活的重大改變"},"topic":7},{"id":386,"type":"選擇題","q":"不修邊幅的阿康最近很煩惱，因為班上同學都不跟他玩也不找他講話，他覺得很孤單。如果他能做到下列哪種行為，就可以很快與班上同學打成一片？","answer":"B","options":{"A":"下課時都坐在自己位子沒有與同學互動","B":"保有良好的個人衛生習慣","C":"被動的參與班上活動","D":"喜歡的食物留給自己獨享"},"topic":7},{"id":387,"type":"選擇題","q":"遭遇到不順心的事情，如何有效讓自己打起精神？","answer":"D","options":{"A":"對天咒罵，怪天怪地","B":"將不順心的事情放在一旁不處理","C":"到處向人訴說自己的苦衷","D":"跟身邊信任的好朋友聊聊天"},"topic":7},{"id":388,"type":"選擇題","q":"生活中有哪些情形持續二週以上未改善，就要尋求心理健康專業人員協助?","answer":"C","options":{"A":"心情愉快情緒穩定","B":"對生活保有興趣或愉悅感","C":"學習注意力降低","D":"身體愈來愈健康"},"topic":7},{"id":389,"type":"選擇題","q":"請問生命線專線號碼為何?","answer":"C","options":{"A":"1925","B":"1965","C":"1995","D":"1945"},"topic":7},{"id":390,"type":"選擇題","q":"疑似罹患憂鬱症者，可以建議他看哪個科別？","answer":"B","options":{"A":"皮膚科","B":"身心科","C":"泌尿科","D":"胸腔科"},"topic":7},{"id":391,"type":"選擇題","q":"下列什麼人可以擔任「自殺防治守門人」？","answer":"D","options":{"A":"親友","B":"心理師","C":"醫師","D":"每個人"},"topic":7},{"id":392,"type":"選擇題","q":"經歷重大身心壓力事件，導致生活表現偏離社會規範，將形成「異常行為」，請問下列何者不屬於此類異常行為？","answer":"B","options":{"A":"憂鬱症","B":"癲癇","C":"強迫症","D":"思覺失調症"},"topic":7},{"id":393,"type":"選擇題","q":"大毛：當網路介入我們的生活後，不會造成改變。小花：網路交友是青少年發展同儕關係的管道之一。美如：對我們而言，使用網路當作人際互動的通路只有好處沒有壞處。阿澤：網路與其他互動方式最大的不同是不需要面對面接觸，即可在任何時間任何地點進行任何活動。上述四位同學對於網際網路的敘述，何者正確？","answer":"A","options":{"A":"小花、阿澤","B":"大毛、美如","C":"大毛、小花","D":"美如、阿澤"},"topic":7},{"id":394,"type":"選擇題","q":"當別人對自己的評論不舒服時，我應該？","answer":"A","options":{"A":"不帶敵意說出自己感受","B":"找其他人出氣","C":"和對方吵架","D":"默默承受"},"topic":7},{"id":395,"type":"選擇題","q":"下列關於「健康」的敘述何者錯誤？","answer":"D","options":{"A":"使用極端、不健康的手段，無助於自我形象的提升反而會影響身心健康","B":"每個人都有屬於自己的人格特質，形成獨特的自我概念","C":"積極樂觀的想 法，可以激發自我潛能，增進自我發展","D":"隨著年 齡增長、身心成熟、知能進步，對自我的概念並不會有所改變"},"topic":7},{"id":396,"type":"是非題","q":"小美覺得吃飯會變胖，吃菜可以減肥，所以飯都吃很少，菜吃很多。","answer":"X","topic":8},{"id":397,"type":"是非題","q":"多吃胡蘿蔔對眼睛的健康有好處。","answer":"O","topic":8},{"id":398,"type":"是非題","q":"胡蘿蔔所含的纖維質比魚肉還要多，可以幫助我們排便通暢。","answer":"O","topic":8},{"id":399,"type":"是非題","q":"「玉米是蔬菜類」請問這句話對還是錯？","answer":"X","topic":8},{"id":400,"type":"是非題","q":"每餐飯的份量要跟水果的份量一樣多，請問是否正確？","answer":"X","topic":8},{"id":401,"type":"是非題","q":"價格越高的蔬菜越營養，建議多挑選購買。","answer":"X","topic":8},{"id":402,"type":"是非題","q":"炒菜時多加點油就好，不需要吃堅果種子。","answer":"X","topic":8},{"id":403,"type":"是非題","q":"乳製品(鮮奶、優格、優酪乳)皆須放在冷藏(低於7℃)儲放。","answer":"O","topic":8},{"id":404,"type":"是非題","q":"最近莉芸一直便秘，她可以嘗試喝優酪乳幫助排便。","answer":"O","topic":8},{"id":405,"type":"是非題","q":"無糖優格的味道酸酸的，就一定是壞掉了。","answer":"X","topic":8},{"id":406,"type":"是非題","q":"剝皮水果(例如橘子、柑橘等)不用清洗，直接吃即可。","answer":"X","topic":8},{"id":407,"type":"是非題","q":"中秋節為了應景，應該要多吃大量的柚子、月餅和烤肉。","answer":"X","topic":8},{"id":408,"type":"是非題","q":"奶茶屬於乳品類，所以多喝奶茶可以補充鈣質。","answer":"X","topic":8},{"id":409,"type":"是非題","q":"餐前5分鐘有提到，黃豆和黑豆都是大豆，只是表皮顏色不同。","answer":"O","topic":8},{"id":410,"type":"是非題","q":"新加坡菜色融合多元種族文化，例如馬來、印度、中國、歐美。","answer":"O","topic":8},{"id":411,"type":"是非題","q":"紅殼雞蛋和白殼雞蛋一樣營養。","answer":"O","topic":8},{"id":412,"type":"是非題","q":"蛋黃顏色越紅就表示雞蛋所含的營養素越多。","answer":"X","topic":8},{"id":413,"type":"是非題","q":"補充β-胡蘿蔔素、類胡蘿蔔素營養素、維生素B群可以保護眼睛。","answer":"O","topic":8},{"id":414,"type":"是非題","q":"素食者較容易缺乏維生素B12的營養素。","answer":"O","topic":8},{"id":415,"type":"是非題","q":"每日飲食指南建議：三餐至少要有1/3為未精緻的全穀雜糧食物。","answer":"O","topic":8},{"id":416,"type":"是非題","q":"餐前5分鐘有提到，以前的香蕉(原生種)有種子。","answer":"O","topic":8},{"id":417,"type":"是非題","q":"蓮藕因為其澱粉含量高，所以在營養學分類上屬於全穀雜糧類。","answer":"O","topic":8},{"id":418,"type":"選擇題","q":"餐前5分鐘建議要如何挑選新鮮番茄？","answer":"B","options":{"A":"外表乾扁","B":"果實飽滿","C":"葉子捲曲","D":"顏色不均"},"topic":8},{"id":419,"type":"選擇題","q":"請問醣類每公克提供多少卡熱量?","answer":"B","options":{"A":"5大卡","B":"4大卡","C":"7大卡","D":"9大卡"},"topic":8},{"id":420,"type":"選擇題","q":"請問下列哪一種食物不適合作為主食?","answer":"B","options":{"A":"紫米飯糰","B":"鹽酥雞","C":"蕎麥麵","D":"全麥核桃麵包"},"topic":8},{"id":421,"type":"選擇題","q":"有關預防「食品中毒」的敘述，下列何都有誤？","answer":"C","options":{"A":"勤洗手特別是如廁後、進食前","B":"食用方式採不生食、不生飲","C":"食品價格便宜就好，其他不重要","D":"選擇乾淨衛生的餐廳或用餐地方"},"topic":8},{"id":422,"type":"選擇題","q":"請問挑選及保存「蛋」的方法，下列敘述何者正確？","answer":"D","options":{"A":"選擇外殼薄的","B":"選擇大顆的，越大越好","C":"選擇蛋黃散開的","D":"鈍端向上放冰箱保存"},"topic":8},{"id":423,"type":"選擇題","q":"哪一種食物不是堅果種子類？","answer":"A","options":{"A":"腰子","B":"黑芝麻","C":"榛果","D":"南瓜子"},"topic":8},{"id":424,"type":"選擇題","q":"下面哪一種含有膳食纖維的食物最可以幫助排便？","answer":"B","options":{"A":"番茄軟糖","B":"新鮮番茄","C":"番茄薯片","D":"番茄果凍"},"topic":8},{"id":425,"type":"選擇題","q":"下列何者不是每天「一份」堅果種子呢？","answer":"A","options":{"A":"芝麻4湯匙","B":"杏仁果5顆","C":"花生仁10粒","D":"腰果5顆"},"topic":8},{"id":426,"type":"選擇題","q":"請問若想改善便秘，應增加何種食物的攝取?","answer":"C","options":{"A":"油脂類","B":"肉類","C":"蔬菜類與水果類","D":"堅果類"},"topic":8},{"id":427,"type":"選擇題","q":"請問在衛福部六大類食物的分類上，下列哪一種食物屬於蔬菜類？","answer":"A","options":{"A":"豌豆莢","B":"南瓜","C":"玉米","D":"山藥"},"topic":8},{"id":428,"type":"選擇題","q":"請問在衛福部六大類食物的分類上，下列哪一種食物不屬於水果類?","answer":"D","options":{"A":"西瓜","B":"梅子","C":"柳丁","D":"酪梨"},"topic":8},{"id":429,"type":"選擇題","q":"根據「我的餐盤」原則，豆魚蛋肉類每餐可以吃多少？","answer":"C","options":{"A":"拳頭大","B":"一茶匙","C":"一掌心","D":"和飯一樣多"},"topic":8},{"id":430,"type":"選擇題","q":"下列哪一項不是攝取乳品類食物的好處?","answer":"D","options":{"A":"幫助肌肉和骨骼生長","B":"提供肌肉修復所需的蛋白質和醣類，並補充流失的能量","C":"乳品中豐富的蛋白質，有助於預防肌少","D":"提供身體主要的熱量來源"},"topic":8},{"id":431,"type":"選擇題","q":"臺南哪一個行政區盛產蓮花、蓮子、蓮藕?","answer":"B","options":{"A":"將軍區","B":"白河區","C":"山上區","D":"關廟區"},"topic":8},{"id":432,"type":"選擇題","q":"黃豆含有必須胺基酸、幫助身體成長、肌肉組織修復，故知黃豆富含下列何種營養素？","answer":"A","options":{"A":"蛋白質","B":"膳食纖維","C":"鉀","D":"油脂"},"topic":8},{"id":433,"type":"選擇題","q":"常吃黃豆對人體有很多好處，不含下列哪一個？","answer":"C","options":{"A":"長高長大 ","B":"皮膚好","C":"治療近視","D":"免疫力佳"},"topic":8},{"id":434,"type":"選擇題","q":"餐前5分鐘提到，番茄含有下列哪種豐富的營養素？","answer":"D","options":{"A":"葉黃素","B":"茄紅素","C":"菸鹼酸","D":"以上都對"},"topic":8},{"id":435,"type":"選擇題","q":"胡蘿蔔適合生長在怎樣的土壤?","answer":"B","options":{"A":"丘陵地上的紅土","B":"肥沃砂質土壤","C":"含水高的黏土","D":"火山灰土"},"topic":8},{"id":436,"type":"選擇題","q":"請問乳品類每天建議攝取多少？","answer":"D","options":{"A":"不喝沒關係","B":"每天一杯","C":"每天一公升","D":"早晚一杯奶"},"topic":8},{"id":437,"type":"選擇題","q":"請問下列何種營養素是身體活動最主要的熱量來源？","answer":"C","options":{"A":"礦物質","B":"維生素","C":"醣類","D":"水"},"topic":8},{"id":438,"type":"選擇題","q":"請問下列哪一種食物不是全榖雜糧類裡的「米麥類」？","answer":"A","options":{"A":"菱角","B":"燕麥","C":"小米","D":"薏仁"},"topic":8},{"id":439,"type":"選擇題","q":"下列哪一個不是黃豆的加工製品？","answer":"C","options":{"A":"豆腐","B":"豆漿","C":"麵筋","D":"大豆油"},"topic":8},{"id":440,"type":"選擇題","q":"餐前5分鐘有提到，新鮮胡蘿蔔的特徵是什麼？","answer":"D","options":{"A":"表面沾附土壤","B":"帶有莖葉","C":"外表光滑","D":"以上都對"},"topic":8},{"id":441,"type":"選擇題","q":"小新媽媽在買魚時要怎麼判斷魚是否新鮮?","answer":"A","options":{"A":"魚鱗完整未脫落","B":"魚體有異常的味道","C":"魚眼凹陷","D":"魚鰓暗紅"},"topic":8},{"id":442,"type":"選擇題","q":"下列何者是臺灣芝麻主要產地？","answer":"A","options":{"A":"臺南","B":"臺東","C":"臺中","D":"臺北"},"topic":8},{"id":443,"type":"選擇題","q":"挑選米的時候要選擇「資訊標示完整」的包裝，請問不必包括哪項資訊？","answer":"C","options":{"A":"品名","B":"保存日期","C":"健康食品標章","D":"製造廠商"},"topic":8},{"id":444,"type":"選擇題","q":"請問臺灣香蕉外銷到哪些國家？","answer":"D","options":{"A":"中國大陸","B":"日本","C":"新加坡","D":"全部都對"},"topic":8},{"id":445,"type":"選擇題","q":"請問下列哪一種食物的鐵質含量較高？","answer":"A","options":{"A":"牛肉","B":"青江菜","C":"白砂糖","D":"南瓜"},"topic":8},{"id":446,"type":"選擇題","q":"臺南夜市美食各式各樣，下列食物中何者的油脂含量較少?","answer":"D","options":{"A":"蚵仔煎","B":"鐵板牛排","C":"蔥油餅","D":"清蒸臭豆腐"},"topic":8},{"id":447,"type":"選擇題","q":"請問不吃早餐對身體有何影響？","answer":"D","options":{"A":"有助於體重控制","B":"提高專注力","C":"促進新陳代謝","D":"因低血糖而虛弱"},"topic":8},{"id":448,"type":"選擇題","q":"請問下列哪個不是奶類(乳品類)食物？","answer":"C","options":{"A":"鮮乳","B":"保久乳","C":"奶精","D":"優酪乳"},"topic":8},{"id":449,"type":"選擇題","q":"餐前5分鐘提到，下列哪裡不是台灣黃豆的主要產地?","answer":"A","options":{"A":"澎湖","B":"高雄","C":"臺南","D":"花蓮"},"topic":8},{"id":450,"type":"選擇題","q":"餐前5分鐘提到，臺灣的虱目魚大部分是如何養殖的呢?","answer":"A","options":{"A":"魚塭養殖","B":"淺海養殖","C":"海面箱網","D":"海洋捕獲"},"topic":8},{"id":451,"type":"選擇題","q":"臺灣鴨蛋的主要產地在以下何處？","answer":"C","options":{"A":"嘉義","B":"臺南","C":"屏東","D":"高雄"},"topic":8},{"id":452,"type":"選擇題","q":"香蕉富含多種營養素，下列哪一種營養素在香蕉中含量最多？","answer":"C","options":{"A":"鈣質","B":"脂肪","C":"醣類","D":"鐵"},"topic":8},{"id":453,"type":"選擇題","q":"下列何者不是臺灣花生主要產地？","answer":"D","options":{"A":"嘉義","B":"雲林","C":"彰化","D":"馬祖"},"topic":8},{"id":454,"type":"選擇題","q":"如果喝牛奶容易腸胃不適(乳糖不耐症)，可以嘗試哪一個方法？","answer":"D","options":{"A":"一次大量喝下優酪乳","B":"空腹喝牛奶","C":"每天早晚一杯鮮奶","D":"從乳糖較少的加工乳品開始嘗試(例如：起司、優格)"},"topic":8},{"id":455,"type":"選擇題","q":"一杯鮮奶(240毫升)的鈣質約有多少毫克？","answer":"D","options":{"A":"60-80","B":"30-40","C":"500-600","D":"200-250"},"topic":8},{"id":456,"type":"選擇題","q":"除了多吃蔬果，我們還可以透過其他方式補充應攝取的「膳食纖維」，下列哪一個同學的作法幫助不大呢?","answer":"D","options":{"A":"阿明：早餐吃三明治選擇有全麥吐司的","B":"曉華：家人煮飯時加入黃豆","C":"阿興：多點一份涼拌黑木耳","D":"小美：便利商店的飲料選擇蔬果汁"},"topic":8},{"id":457,"type":"選擇題","q":"自然界中原本就存有許多種類的氣體，太陽輻射進入地球後，釋放出的能量部分被大氣層中的氣體吸收，地表因此可維持現在的溫度，稱為：","answer":"D","options":{"A":"蝴蝶效應","B":"鐘擺效應","C":"月暈效應","D":"溫室效應"},"topic":8},{"id":458,"type":"選擇題","q":"下列哪一項是「得舒飲食」(DASH)的原則？","answer":"A","options":{"A":"選擇全榖雜糧類","B":"不吃蔬果","C":"少吃白肉改紅肉","D":"選擇加工食品"},"topic":8},{"id":459,"type":"選擇題","q":"如何以浸泡法製作生鹹蛋？","answer":"A","options":{"A":"備20-25%的食鹽水作為醃製液，將蛋放於醃製液25天後取出","B":"備10%的食鹽水作為醃製液，將蛋放於醃製液10天後取出","C":"備5%的食鹽水作為醃製液，將蛋放於醃製液5天後取出","D":"將蛋放於鹽巴中15天後取出"},"topic":8},{"id":460,"type":"選擇題","q":"多吃魚可以幫助睡眠，是因為它含有哪一項營養素？","answer":"B","options":{"A":"維生素C","B":"色胺酸","C":"維生素A","D":"鈉"},"topic":8},{"id":461,"type":"選擇題","q":"請問稻穀碾去穀殼後會變成哪一種米?","answer":"A","options":{"A":"糙米","B":"胚芽米","C":"精製白米","D":"小米"},"topic":8},{"id":462,"type":"選擇題","q":"請問魚富含許多營養成份，對我們有許多幫助，以下敘述何者為非？","answer":"C","options":{"A":"含DHA與EPA，延緩腦部退化、抗發炎","B":"含蛋白質，可提升免疫細胞健康、強健肌肉","C":"具高飽和脂肪，保持血管暢，減少心血管疾病","D":"含維生素E，可抗老抗氧、滋潤皮膚"},"topic":8},{"id":463,"type":"選擇題","q":"餐前5分鐘有提到，下列何者是開心果的本名呢？","answer":"C","options":{"A":"阿日渾子","B":"阿星渾子","C":"阿月渾子","D":"阿雨渾子"},"topic":8},{"id":464,"type":"選擇題","q":"請問水煮蛋的蛋黃表面有一層灰綠色，是表示什麼？","answer":"D","options":{"A":"指雞食用的飼料有雜質為判斷劣質蛋的方式","B":"雞蛋在水煮過程中所產生的重金屬殘留物","C":"灰綠色部份代表蛋白質沒煮熟的所產生的現象","D":"蛋白的硫化物和蛋黃的鐵質因加熱形成的硫化亞鐵，是正常現象"},"topic":8},{"id":465,"type":"是非題","q":"面對朋友邀約吸毒，為了顧及對方面子與保持友誼，不要拒絕。","answer":"X","topic":9},{"id":466,"type":"是非題","q":"小六生阿強賣大麻給同班同學阿明，查證後因為在學生僅需記大過懲誡，不會有刑責上的問題。","answer":"X","topic":9},{"id":467,"type":"是非題","q":"吸食毒品可以透過採集毛髮來檢驗，請問對還是錯？","answer":"O","topic":9},{"id":468,"type":"是非題","q":"請問「紫錐花運動」是宣導反霸凌所舉辦的活動嗎?","answer":"X","topic":9},{"id":469,"type":"是非題","q":"使用毒品只要有堅定的意志力就不會上癮。","answer":"X","topic":9},{"id":470,"type":"是非題","q":"機構未依規定於期限內辦理管制藥品登記證變更登記，處罰鍰新臺幣三萬以上十五萬以下。","answer":"O","topic":9},{"id":472,"type":"選擇題","q":"請問如果混用不同毒品可能會發生什麼後果？","answer":"D","options":{"A":"不同毒品間不會互相影響","B":"毒品間互相影響，效果會更好","C":"作用互相抵銷，對身體傷害變小","D":"毒品間會發生交互作用，傷害更大"},"topic":9},{"id":473,"type":"選擇題","q":"毒品危害防制中心設有24小時免付費戒毒成功專線電話，其電話號碼是多少？","answer":"A","options":{"A":"0800-770885","B":"0800-636363","C":"0800-085717","D":"0800-000123"},"topic":9},{"id":474,"type":"選擇題","q":"請問下列哪一種毒品吸食後會造成膀胱壁纖維化？","answer":"A","options":{"A":"K他命","B":"FM2","C":"搖頭丸","D":"安非他命"},"topic":9},{"id":476,"type":"是非題","q":"對早產兒及低重兒而言，自己母親的母乳是最好的食物。","answer":"O","topic":10},{"id":477,"type":"是非題","q":"24小時母嬰同室可以減少花費，更可以減少感染發生。","answer":"O","topic":10},{"id":478,"type":"是非題","q":"遊覽車事故發生時，拿窗戶擊破器直接往窗戶的正中間敲擊，即可擊破車窗逃生。","answer":"X","topic":10},{"id":479,"type":"是非題","q":"繫鞋帶時不要直接彎腰，應先蹲著再繫鞋帶，才不會損害脊椎。","answer":"O","topic":10},{"id":480,"type":"是非題","q":"正確的姿勢可以幫助我們的骨胳健康成長，不正確的姿勢會壓迫脊椎。","answer":"O","topic":10},{"id":481,"type":"是非題","q":"當發生骨折時，要趕緊將同學扶起來走到健康中心求助。","answer":"X","topic":10},{"id":482,"type":"是非題","q":"心肺復甦術是指「胸外按壓」與「口對口人工呼吸」合併使用的急救技術。","answer":"O","topic":10},{"id":483,"type":"選擇題","q":"一個50公斤的人失血多少會有生命危險？","answer":"C","options":{"A":"超過10毫升","B":"超過100毫升","C":"超過1,000毫升","D":"超過10,000毫升"},"topic":10},{"id":484,"type":"選擇題","q":"請問下列何者是母乳中能量的主要來源？","answer":"B","options":{"A":"蛋白質","B":"脂肪","C":"乳糖","D":"維生素"},"topic":10},{"id":485,"type":"選擇題","q":"請問熱量長期攝取不足可能導致哪一種情形?","answer":"B","options":{"A":"體態健美","B":"影響生長發育","C":"精神飽滿","D":"肌肉壯實"},"topic":10},{"id":486,"type":"選擇題","q":"同學告訴你，他體重過重，想減輕體重，你會建議他如何做?","answer":"C","options":{"A":"介紹網路上推薦的減肥藥品","B":"推薦別人使用的減肥藥品","C":"建議他去就醫，由專業人員評估協助減重","D":"推薦網紅、明星的減重方法"},"topic":10},{"id":487,"type":"選擇題","q":"請問收集聲波是下列哪個器官的功能？","answer":"B","options":{"A":"耳蝸","B":"耳廓","C":"聽小骨","D":"耳膜"},"topic":10},{"id":488,"type":"選擇題","q":"要了解空氣品質的好壞，我們可以利用哪一個單位的「空氣品質監測網」即時查詢與了解？","answer":"B","options":{"A":"衛生署","B":"環保署","C":"水利署","D":"疾管署"},"topic":10},{"id":489,"type":"選擇題","q":"請問以下哪一個是良好的生活習慣?","answer":"C","options":{"A":"喝含糖飲料","B":"不專心吃飯","C":"每天保持規律運動","D":"吃油炸食物"},"topic":10},{"id":490,"type":"選擇題","q":"下列何種行為不利於改善因為喝飲料，而造成的資源浪費？","answer":"B","options":{"A":"出門自備水杯","B":"選喝紙盒裝的飲料","C":"確實將飲料罐回收再利用","D":"自行攜帶白開水"},"topic":10},{"id":491,"type":"選擇題","q":"當居住環境不斷發生噪音危害的事件時，可以用下列何種方式處理？","answer":"B","options":{"A":"比對方大聲","B":"打電話向環保局申訴","C":"請消防局前往進行勸說","D":"請社會局派員關心"},"topic":10},{"id":492,"type":"選擇題","q":"請問下列何種現象不是垃圾未處理妥當所造成的影響？","answer":"D","options":{"A":"空氣汙染","B":"水汙染","C":"土壤汙染","D":"噪音汙染"},"topic":10},{"id":493,"type":"選擇題","q":"小柔喜歡使用抽取式面紙及衛生紙，請問她的何種觀念有利於環保行動？","answer":"D","options":{"A":"使用面紙一定要使用潔白柔細的紙張，才方便使用","B":"一定要用原木紙漿製成的面紙","C":"面紙中添加柔軟劑，是廠商對消費者的體貼，值得信賴","D":"再生紙漿製作的面紙、衛生紙較不會對環境造成汙染"},"topic":10},{"id":494,"type":"選擇題","q":"請問捐血的基本條件是什麼？","answer":"D","options":{"A":"年齡:17-65歲","B":"女性45公斤以上","C":"男性50公斤以上","D":"以上皆是"},"topic":10},{"id":495,"type":"選擇題","q":"小花心血來潮想捐血，卻因為年齡不符而不能捐血，請問小花的年紀為何？","answer":"A","options":{"A":"16歲","B":"17歲","C":"20歲","D":"65歲"},"topic":10},{"id":496,"type":"選擇題","q":"請問生產一週後擠出來的奶水放在獨立冷凍室，多長時間是安全的？","answer":"A","options":{"A":"3個月","B":"6個月","C":"9個月","D":"12個月"},"topic":10},{"id":497,"type":"選擇題","q":"請問下列何者是水庫優養化對生態所造成的影響？","answer":"B","options":{"A":"過多的重金屬致使水中生物食用過多，而導致生物體內金屬含量過高","B":"死亡的藻類被微生物分解，會耗用水中的溶氧量，導致水中生物缺乏氧氣而死亡","C":"水庫附近居民罹患癌症的比例增加","D":"因過量微生物繁殖，造成使用該水庫的人體體內微生物含量過高，影響人體血液循環系統的運作"},"topic":10},{"id":498,"type":"選擇題","q":"請問糖尿病的主要症狀為三多一少，一少是指下列哪一項？","answer":"B","options":{"A":"少吃","B":"體重減輕","C":"少喝","D":"少尿"},"topic":10},{"id":499,"type":"選擇題","q":"請問世界衛生組織(WHO)提出的「活躍老化」政策架構有3大面向，不包括下列哪一項?","answer":"C","options":{"A":"健康","B":"安全","C":"財富","D":"參與"},"topic":10},{"id":500,"type":"選擇題","q":"請問足月產母親擠出來的母奶，放在室溫(攝氏25度以下)下至少可保存多久？","answer":"B","options":{"A":"1小時","B":"6-8小時","C":"24小時","D":"2天"},"topic":10}];
+const TOPICS = [{"id":0,"name":"視力保健","emoji":"👁️","color":"#4d96ff","desc":"近視防治・護眼知識"},{"id":1,"name":"口腔衛生","emoji":"🦷","color":"#6bcb77","desc":"刷牙・蛀牙・牙周病"},{"id":2,"name":"體重與運動","emoji":"💪","color":"#ffd93d","desc":"BMI・飲食・運動習慣"},{"id":3,"name":"健保就醫","emoji":"🏥","color":"#ff9a3c","desc":"全民健保・分級醫療"},{"id":4,"name":"用藥安全","emoji":"💊","color":"#c77dff","desc":"藥品分類・正確用藥"},{"id":5,"name":"菸品檳榔酒","emoji":"🚭","color":"#ff6b6b","desc":"拒菸・禁檳・節酒"},{"id":6,"name":"性健康生殖","emoji":"🧬","color":"#ff61d2","desc":"青春期・性病・生殖"},{"id":7,"name":"心理健康","emoji":"🧠","color":"#7bd3ea","desc":"情緒・壓力・心理疾病"},{"id":8,"name":"飲食營養","emoji":"🥗","color":"#a8df65","desc":"六大類食物・均衡飲食"},{"id":9,"name":"毒品防制","emoji":"🚫","color":"#f72585","desc":"認識毒品・拒毒技巧"},{"id":10,"name":"急救與環保","emoji":"🩺","color":"#48cae4","desc":"急救知識・環境健康"}];
+
+// =====================================================================
+// MULTI-PLAYER STORAGE
+// All players share ONE localStorage namespace
+// Each player's data stored under their name key
+// =====================================================================
+
+// Global state
+let currentPlayer = null; // {name, wrongIDs, achievements, topicStats, totalCorrect}
+let supabaseConfig = JSON.parse(localStorage.getItem('sbConfig') || 'null');
+
+// Local leaderboard (fallback + cache)
+let localLB = JSON.parse(localStorage.getItem('sharedLB') || '[]');
+
+// Player list
+function getPlayerList() {
+  return JSON.parse(localStorage.getItem('playerList') || '[]');
+}
+function savePlayerList(list) {
+  localStorage.setItem('playerList', JSON.stringify(list));
+}
+
+function loadPlayer(name) {
+  const raw = localStorage.getItem('player_' + name);
+  if (raw) return JSON.parse(raw);
+  return { name, wrongIDs:[], achievements:{}, topicStats:{}, totalCorrect:0 };
+}
+
+function savePlayer() {
+  if (!currentPlayer) return;
+  localStorage.setItem('player_' + currentPlayer.name, JSON.stringify(currentPlayer));
+  // Update player list
+  let list = getPlayerList();
+  if (!list.includes(currentPlayer.name)) {
+    list.unshift(currentPlayer.name);
+    if (list.length > 20) list = list.slice(0,20);
+    savePlayerList(list);
+  }
+}
+
+// =====================================================================
+// LOGIN
+// =====================================================================
+function initLoginScreen() {
+  const list = getPlayerList();
+  const rc = document.getElementById('recentPlayers');
+  const rl = document.getElementById('recentList');
+  if (list.length > 0) {
+    rc.style.display = 'block';
+    rl.innerHTML = list.slice(0,8).map(n =>
+      `<div class="recent-chip" onclick="quickLogin('${escH(n)}')">
+        <span style="background:linear-gradient(135deg,var(--accent4),#c77dff);width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900">${n.charAt(0).toUpperCase()}</span>
+        ${escH(n)}
+      </div>`
+    ).join('');
+  }
+  setTimeout(() => document.getElementById('loginName').focus(), 100);
+  document.getElementById('loginName').addEventListener('keydown', e => {
+    if (e.key === 'Enter') doLogin();
+  });
+}
+
+function quickLogin(name) {
+  document.getElementById('loginName').value = name;
+  doLogin();
+}
+
+function doLogin() {
+  const name = document.getElementById('loginName').value.trim();
+  if (!name) { showToast('請輸入名字！'); return; }
+  currentPlayer = loadPlayer(name);
+  savePlayer();
+  refreshHome();
+  showScreen('home');
+}
+
+function switchPlayer() {
+  currentPlayer = null;
+  document.getElementById('loginName').value = '';
+  initLoginScreen();
+  showScreen('login');
+}
+
+// =====================================================================
+// STARS
+// =====================================================================
+(() => {
+  const c = document.getElementById('starsEl');
+  for (let i = 0; i < 70; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    s.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${2+Math.random()*5}s;animation-delay:${Math.random()*5}s`;
+    c.appendChild(s);
+  }
+})();
+
+// =====================================================================
+// SCREEN MANAGEMENT
+// =====================================================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById(id);
+  el.classList.add('active');
+  if (id === 'home') refreshHome();
+  if (id === 'topicSelect') buildTopicGrid();
+  if (id === 'leaderboard') { buildLBTabs(); buildLB(); }
+  if (id === 'achievements') buildAchievements();
+  if (id === 'review') buildReview();
+  if (id === 'setup') buildSetup();
+  if (id === 'login') initLoginScreen();
+  // Scroll to top
+  el.scrollTop = 0;
+}
+
+// =====================================================================
+// HOME
+// =====================================================================
+function refreshHome() {
+  if (!currentPlayer) return;
+  const n = currentPlayer.name;
+  document.getElementById('playerNameDisplay').textContent = n;
+  document.getElementById('playerAvatar').textContent = n.charAt(0).toUpperCase();
+  document.getElementById('playerStatsDisplay').textContent = `累計答對 ${currentPlayer.totalCorrect||0} 題`;
+
+  const wc = currentPlayer.wrongIDs.length;
+  document.getElementById('wrongCountText').textContent = wc > 0 ? `目前有 ${wc} 道錯題` : '目前沒有錯題';
+  const wb = document.getElementById('wrongBadge');
+  if (wc > 0) { wb.textContent = wc; wb.style.display = 'block'; }
+  else wb.style.display = 'none';
+  document.getElementById('retryItem').classList.toggle('disabled', wc === 0);
+
+  const earned = Object.keys(currentPlayer.achievements).filter(k => currentPlayer.achievements[k]).length;
+  document.getElementById('achSummaryHome').textContent = `已獲得 ${earned}/${ACHIEVEMENTS.length} 個獎章`;
+}
+
+// =====================================================================
+// TOPIC GRID
+// =====================================================================
+function buildTopicGrid() {
+  if (!currentPlayer) return;
+  document.getElementById('topicGrid').innerHTML = TOPICS.map(t => {
+    const stats = currentPlayer.topicStats[t.id] || { played:0, correct:0 };
+    const pct = stats.played > 0 ? Math.round(stats.correct/stats.played*100) : 0;
+    const hasAch = currentPlayer.achievements[`topic_${t.id}`];
+    return `<div class="topic-card" style="--tc:${t.color}" onclick="startQuiz('topic',${t.id})">
+      ${hasAch ? `<div class="topic-badge-icon">🏅</div>` : ''}
+      <div class="topic-emoji">${t.emoji}</div>
+      <div class="topic-name">${t.name}</div>
+      <div class="topic-count">${t.desc}</div>
+      ${stats.played > 0
+        ? `<div class="topic-prog"><div class="topic-prog-fill" style="width:${pct}%"></div></div>
+           <div class="topic-stat">${stats.played}次 · ${pct}%</div>`
+        : `<div class="topic-stat">尚未挑戰</div>`}
+    </div>`;
+  }).join('');
+}
+
+// =====================================================================
+// SESSION
+// =====================================================================
+let session = { pool:[], current:0, answers:[], score:0, topicId:null, totalTime:0, lastMode:null, lastTopic:null };
+let timerInterval = null, timeLeft = 15, answered = false;
+let questionStartTime = 0, streak = 0;
+
+function startRetry() {
+  if (!currentPlayer || !currentPlayer.wrongIDs.length) { showToast('目前沒有錯題！'); return; }
+  startQuiz('retry', null);
+}
+
+function startQuiz(mode, topicId) {
+  if (!currentPlayer) return;
+  let pool;
+  if (mode === 'retry') {
+    pool = QUESTIONS.filter(q => currentPlayer.wrongIDs.includes(q.id));
+  } else if (mode === 'topic') {
+    pool = QUESTIONS.filter(q => q.topic === topicId);
+  } else {
+    pool = [...QUESTIONS];
+  }
+  shuffle(pool);
+  pool = pool.slice(0, 20);
+  session = { pool, current:0, answers:[], score:0, topicId:mode==='topic'?topicId:null, totalTime:0, lastMode:mode, lastTopic:topicId };
+  streak = 0;
+
+  const pd = document.getElementById('progressDots');
+  pd.innerHTML = '';
+  for (let i = 0; i < 20; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i===0 ? ' cur' : '');
+    d.id = 'dot'+i;
+    pd.appendChild(d);
+  }
+  const tc = session.topicId !== null ? TOPICS[session.topicId].color : '#4d96ff';
+  document.getElementById('qCard').style.setProperty('--tc', tc);
+  showScreen('quiz');
+  renderQuestion();
+}
+
+function replayLast() {
+  if (session.lastMode) startQuiz(session.lastMode, session.lastTopic);
+  else startQuiz('random', null);
+}
+
+// =====================================================================
+// QUESTION RENDER
+// =====================================================================
+function renderQuestion() {
+  const q = session.pool[session.current];
+  answered = false;
+  questionStartTime = Date.now();
+  document.getElementById('qNum').textContent = session.current + 1;
+  document.getElementById('livScore').textContent = session.score;
+  document.getElementById('qTypeBadge').textContent = q.type;
+  document.getElementById('qText').textContent = q.q;
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback-bubble'; fb.textContent = '';
+  const area = document.getElementById('answerArea');
+  if (q.type === '是非題') {
+    area.innerHTML = `<div class="tf-row">
+      <button class="tf-btn" id="btnO" onclick="submitAnswer('O')">⭕<span class="tf-lbl">正確 (O)</span></button>
+      <button class="tf-btn" id="btnX" onclick="submitAnswer('X')">❌<span class="tf-lbl">錯誤 (X)</span></button>
+    </div>`;
+  } else {
+    const opts = q.options;
+    area.innerHTML = '<div class="options-grid">' +
+      ['A','B','C','D'].map(l => `<button class="opt-btn" id="btn${l}" onclick="submitAnswer('${l}')"><span class="opt-letter">${l}</span><span>${opts[l]||''}</span></button>`).join('') +
+      '</div>';
+  }
+  startTimer();
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  timeLeft = 15;
+  updateTimerUI();
+  let warned = false;
+  timerInterval = setInterval(() => {
+    timeLeft = Math.max(0, timeLeft - 1);
+    updateTimerUI();
+    if (timeLeft <= 5 && !warned) { playSound('warning'); warned = true; }
+    if (timeLeft <= 0) { clearInterval(timerInterval); if (!answered) timeOut(); }
+  }, 1000);
+}
+
+function updateTimerUI() {
+  const pct = (timeLeft/15)*100;
+  const bar = document.getElementById('timerBar');
+  document.getElementById('timerNum').textContent = timeLeft;
+  bar.style.width = pct + '%';
+  bar.className = 'timer-bar' + (timeLeft<=3?' dang':timeLeft<=6?' warn':'');
+}
+
+function timeOut() {
+  answered = true;
+  const q = session.pool[session.current];
+  playSound('timeout');
+  const ans = q.type==='是非題' ? (q.answer==='O'?'⭕ O':'❌ X') : q.answer;
+  showFeedback(false, `⏰ 時間到！正確：${ans}`);
+  markButton(q.answer, true, null);
+  recordAnswer(false, q.id);
+  triggerFireworks();
+  setTimeout(nextQ, 2000);
+}
+
+function submitAnswer(ans) {
+  if (answered) return;
+  answered = true;
+  clearInterval(timerInterval);
+  const q = session.pool[session.current];
+  const correct = ans === q.answer;
+  const elapsed = (Date.now() - questionStartTime) / 1000;
+  session.totalTime += elapsed;
+  if (correct) {
+    const pts = Math.round(5 + (timeLeft/15)*5);
+    session.score = Math.min(100, session.score + pts);
+    streak++;
+    document.getElementById('livScore').textContent = session.score;
+    playSound('correct');
+    showFeedback(true, randCorrect());
+    markButton(ans, true, null);
+    if (elapsed <= 3) unlockAch('speedster');
+    if (streak >= 5) unlockAch('streak5');
+  } else {
+    streak = 0;
+    playSound('wrong');
+    showFeedback(false, `❌ 正確：${q.type==='是非題'?(q.answer==='O'?'⭕ O':'❌ X'):q.answer}`);
+    markButton(ans, false, q.answer);
+    triggerFireworks();
+  }
+  recordAnswer(correct, q.id);
+  setTimeout(nextQ, correct ? 1500 : 2000);
+}
+
+function markButton(ans, isCorrect, correctAns) {
+  const q = session.pool[session.current];
+  const btns = q.type==='是非題' ? ['O','X'] : ['A','B','C','D'];
+  btns.forEach(l => {
+    const id = q.type==='是非題' ? 'btn'+l : 'btn'+l;
+    const btn = document.getElementById(id);
+    if (!btn) return;
+    btn.disabled = true;
+    if (l === ans) btn.classList.add(isCorrect ? 'correct' : 'wrong');
+    if (correctAns && l === correctAns) btn.classList.add('correct');
+  });
+}
+
+function recordAnswer(correct, qid) {
+  session.answers.push({ correct, qid });
+  const i = session.current;
+  const dot = document.getElementById('dot'+i);
+  if (dot) dot.className = 'dot ' + (correct ? 'ok' : 'no');
+  if (i+1 < 20) { const nd=document.getElementById('dot'+(i+1)); if(nd)nd.className='dot cur'; }
+  if (!currentPlayer) return;
+  if (!correct) { if (!currentPlayer.wrongIDs.includes(qid)) currentPlayer.wrongIDs.push(qid); }
+  else { currentPlayer.wrongIDs = currentPlayer.wrongIDs.filter(id => id !== qid); }
+  savePlayer();
+}
+
+function nextQ() {
+  session.current++;
+  if (session.current >= session.pool.length) endQuiz();
+  else renderQuestion();
+}
+
+function showFeedback(ok, msg) {
+  const fb = document.getElementById('feedback');
+  fb.textContent = msg;
+  fb.className = 'feedback-bubble show ' + (ok?'ok':'no');
+}
+function randCorrect() {
+  return ['🎉 答對！太棒了！','✨ 正確！你真厲害！','🌟 答對！繼續！','🔥 完美！','💪 超強！','🎯 精準！'][Math.floor(Math.random()*6)];
+}
+
+// =====================================================================
+// END QUIZ
+// =====================================================================
+function endQuiz() {
+  clearInterval(timerInterval);
+  const total = session.answers.length;
+  const correct = session.answers.filter(a => a.correct).length;
+  const wrong = total - correct;
+  const finalScore = Math.round((correct/total)*100);
+  session.score = finalScore;
+
+  if (!currentPlayer) return;
+
+  // Update topic stats
+  if (session.topicId !== null) {
+    if (!currentPlayer.topicStats[session.topicId]) currentPlayer.topicStats[session.topicId] = { played:0, correct:0 };
+    currentPlayer.topicStats[session.topicId].played += total;
+    currentPlayer.topicStats[session.topicId].correct += correct;
+  }
+  currentPlayer.totalCorrect = (currentPlayer.totalCorrect||0) + correct;
+  savePlayer();
+
+  if (currentPlayer.totalCorrect >= 100) unlockAch('century');
+  unlockAch('first');
+  if (session.topicId !== null && finalScore >= 60) {
+    unlockAch(`topic_${session.topicId}`);
+    if (TOPICS.every(t => currentPlayer.achievements[`topic_${t.id}`])) unlockAch('all_topics');
+  }
+
+  // Save to leaderboard
+  const entry = {
+    name: currentPlayer.name,
+    score: finalScore,
+    topicId: session.topicId,
+    topicName: session.topicId !== null ? TOPICS[session.topicId].name : '隨機',
+    date: new Date().toLocaleDateString('zh-TW'),
+    ts: Date.now()
+  };
+  addToLocalLB(entry);
+  trySupabaseSave(entry);
+
+  if (correct === total) {
+    unlockAch('perfect');
+    playSound('perfect');
+    triggerBomb();
+    showScreen('celebration');
+    document.getElementById('celEmoji').textContent = '💣';
+    document.getElementById('celTitle').textContent = '🔥 PERFECT！20題全對！';
+    document.getElementById('celSub').textContent = `${currentPlayer.name} 是健康知識超人！`;
+    document.getElementById('celScore').textContent = `100 分`;
+  } else {
+    playSound('firework');
+    triggerFireworks(true);
+    showResultScreen(finalScore, correct, wrong);
+  }
+}
+
+function showResultScreen(score, correct, wrong) {
+  showScreen('result');
+  document.getElementById('resultTitle').textContent = score>=90?'🌟 接近完美！':score>=80?'🎉 表現優秀！':score>=60?'💪 還不錯！':'📚 繼續加油！';
+  document.getElementById('scoreNum').textContent = score;
+  document.getElementById('cntOk').textContent = correct;
+  document.getElementById('cntNo').textContent = wrong;
+  const avg = session.answers.length>0 ? Math.round(session.totalTime/session.answers.length) : 0;
+  document.getElementById('cntAvg').textContent = avg;
+  const sc = document.getElementById('scoreCircle');
+  setTimeout(() => { sc.style.transition='stroke-dashoffset 1.4s ease'; sc.style.strokeDashoffset=414.7*(1-score/100); }, 100);
+
+  const wrongQIDs = session.answers.filter(a=>!a.correct).map(a=>a.qid);
+  const ws = document.getElementById('wrongSection');
+  if (wrongQIDs.length > 0) {
+    ws.innerHTML = `<h3>❌ 本次錯誤（${wrongQIDs.length}題）</h3><div class="wrong-list">` +
+      wrongQIDs.map(id => {
+        const q = QUESTIONS.find(x=>x.id===id);
+        if (!q) return '';
+        const ans = q.type==='是非題'?(q.answer==='O'?'⭕ O':'❌ X'):`${q.answer}: ${q.options?.[q.answer]||''}`;
+        return `<div class="wrong-item"><div class="qi">#${q.id} ${q.type}</div><div style="font-size:12px;margin-bottom:4px">${q.q}</div><div class="qa">✅ 正確：${ans}</div></div>`;
+      }).join('') + '</div>';
+  } else ws.innerHTML='';
+  document.getElementById('retryBtnResult').disabled = !currentPlayer?.wrongIDs.length;
+}
+
+// =====================================================================
+// LEADERBOARD — local + Supabase
+// =====================================================================
+let lbFilter = null;
+let lbRemote = [];
+
+function addToLocalLB(entry) {
+  localLB.push(entry);
+  localLB.sort((a,b) => b.score - a.score);
+  if (localLB.length > 100) localLB = localLB.slice(0, 100);
+  localStorage.setItem('sharedLB', JSON.stringify(localLB));
+}
+
+function clearLocalLB() {
+  localLB = [];
+  localStorage.setItem('sharedLB', '[]');
+}
+
+function buildLBTabs() {
+  const tabs = document.getElementById('lbTabs');
+  tabs.innerHTML = `<div class="lb-tab ${lbFilter===null?'active-tab':''}" onclick="lbFilter=null;buildLB()">全部</div>` +
+    TOPICS.map(t => `<div class="lb-tab ${lbFilter===t.id?'active-tab':''}" style="color:${t.color}" onclick="lbFilter=${t.id};buildLB()">${t.emoji}${t.name}</div>`).join('') +
+    `<div class="lb-tab ${lbFilter==='random'?'active-tab':''}" onclick="lbFilter='random';buildLB()">🎲隨機</div>`;
+}
+
+function buildLB() {
+  buildLBTabs();
+  const combined = [...lbRemote, ...localLB];
+  // Deduplicate by ts
+  const seen = new Set();
+  const deduped = combined.filter(r => { const k=r.ts+'_'+r.name; if(seen.has(k))return false; seen.add(k); return true; });
+  deduped.sort((a,b) => b.score - a.score);
+
+  let data = lbFilter !== null
+    ? deduped.filter(r => lbFilter==='random' ? r.topicId===null : r.topicId===lbFilter)
+    : deduped;
+  data = data.slice(0, 30);
+
+  const list = document.getElementById('lbList');
+  if (!data.length) {
+    list.innerHTML = '<div style="text-align:center;color:var(--muted);padding:40px">尚無記錄，快去答題！</div>';
+    return;
+  }
+  list.innerHTML = data.map((r, i) => {
+    const isMe = currentPlayer && r.name === currentPlayer.name;
+    const rankDisp = i<3?['🥇','🥈','🥉'][i]:i+1;
+    const rankCls = i===0?'gold':i===1?'silver':i===2?'bronze':'';
+    return `<div class="lb-item ${isMe?'me':''}">
+      <div class="lb-rank ${rankCls}">${rankDisp}</div>
+      <div class="lb-info">
+        <div class="lb-name">${escH(r.name)}${isMe?' 👈':''}</div>
+        <div class="lb-sub">
+          <span class="lb-tag">${r.topicName}</span>
+          <span class="lb-date">${r.date}</span>
+        </div>
+      </div>
+      <div class="lb-score">${r.score}</div>
+    </div>`;
+  }).join('');
+}
+
+async function refreshLB() {
+  if (!supabaseConfig) { showToast('未設定後端，僅顯示本機資料'); return; }
+  setSyncStatus('syncing', '同步中...');
+  try {
+    const rows = await sbFetch('leaderboard', '?order=score.desc&limit=100');
+    if (rows) {
+      lbRemote = rows.map(r => ({
+        name: r.name, score: r.score,
+        topicId: r.topic_id,
+        topicName: r.topic_name || '?',
+        date: r.date, ts: r.ts || r.created_at
+      }));
+      setSyncStatus('online', `已同步 ${lbRemote.length} 筆遠端記錄`);
+      buildLB();
+    }
+  } catch(e) {
+    setSyncStatus('offline', '同步失敗：' + e.message);
+  }
+}
+
+function setSyncStatus(state, msg) {
+  const dot = document.getElementById('syncDot');
+  const st = document.getElementById('syncStatus');
+  dot.className = 'sync-dot ' + state;
+  st.textContent = msg;
+}
+
+// =====================================================================
+// SUPABASE INTEGRATION
+// =====================================================================
+async function trySupabaseSave(entry) {
+  if (!supabaseConfig) return;
+  try {
+    await sbInsert('leaderboard', {
+      name: entry.name,
+      score: entry.score,
+      topic_id: entry.topicId,
+      topic_name: entry.topicName,
+      date: entry.date,
+      ts: entry.ts
+    });
+  } catch(e) {
+    console.warn('Supabase save failed:', e.message);
+  }
+}
+
+async function sbFetch(table, query='') {
+  const r = await fetch(`${supabaseConfig.url}/rest/v1/${table}${query}`, {
+    headers: { 'apikey': supabaseConfig.key, 'Authorization': 'Bearer ' + supabaseConfig.key }
+  });
+  if (!r.ok) throw new Error(await r.text());
+  return r.json();
+}
+
+async function sbInsert(table, data) {
+  const r = await fetch(`${supabaseConfig.url}/rest/v1/${table}`, {
+    method: 'POST',
+    headers: {
+      'apikey': supabaseConfig.key,
+      'Authorization': 'Bearer ' + supabaseConfig.key,
+      'Content-Type': 'application/json',
+      'Prefer': 'return=minimal'
+    },
+    body: JSON.stringify(data)
+  });
+  if (!r.ok) throw new Error(await r.text());
+}
+
+// =====================================================================
+// SETUP SCREEN
+// =====================================================================
+function buildSetup() {
+  const cfg = supabaseConfig;
+  if (cfg) {
+    document.getElementById('sbUrl').value = cfg.url || '';
+    document.getElementById('sbKey').value = cfg.key || '';
+  }
+
+  // Player data list
+  const list = getPlayerList();
+  const container = document.getElementById('playerDataList');
+  if (list.length === 0) {
+    container.innerHTML = '<div style="color:var(--muted);font-size:13px">目前沒有玩家資料</div>';
+  } else {
+    container.innerHTML = list.map(name => {
+      const p = loadPlayer(name);
+      const earned = Object.keys(p.achievements||{}).filter(k=>p.achievements[k]).length;
+      return `<div style="display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.05);border-radius:10px;padding:10px 14px;font-size:13px">
+        <div>
+          <strong>${escH(name)}</strong>
+          <span style="color:var(--muted);margin-left:10px">答對${p.totalCorrect||0}題 · ${p.wrongIDs?.length||0}錯題 · ${earned}成就</span>
+        </div>
+        <button onclick="deletePlayer('${escH(name)}')" style="background:rgba(255,107,107,.15);border:1px solid rgba(255,107,107,.3);border-radius:8px;padding:4px 10px;color:var(--accent1);cursor:pointer;font-size:11px;font-family:'Noto Sans TC',sans-serif">刪除</button>
+      </div>`;
+    }).join('');
+  }
+}
+
+async function saveSupabaseConfig() {
+  const url = document.getElementById('sbUrl').value.trim().replace(/\/$/, '');
+  const key = document.getElementById('sbKey').value.trim();
+  if (!url || !key) { showSetupStatus('err', '請填入 URL 和 Key'); return; }
+  showSetupStatus('warn', '測試連線中...');
+  try {
+    supabaseConfig = { url, key };
+    await sbFetch('leaderboard', '?limit=1');
+    localStorage.setItem('sbConfig', JSON.stringify(supabaseConfig));
+    showSetupStatus('ok', '✅ 連線成功！排行榜已啟用雲端同步');
+    setSyncStatus('online', '已連線');
+  } catch(e) {
+    supabaseConfig = null;
+    showSetupStatus('err', '❌ 連線失敗：' + e.message + '（請確認 URL/Key 是否正確，且資料表已建立）');
+  }
+}
+
+function clearSupabaseConfig() {
+  supabaseConfig = null;
+  localStorage.removeItem('sbConfig');
+  document.getElementById('sbUrl').value = '';
+  document.getElementById('sbKey').value = '';
+  showSetupStatus('warn', '已清除設定，改用本機模式');
+  setSyncStatus('offline', '本機模式');
+}
+
+function showSetupStatus(type, msg) {
+  const el = document.getElementById('sbStatus');
+  el.className = 'setup-status ' + type;
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+function showSQLHelper() {
+  const sec = document.getElementById('sqlSection');
+  sec.style.display = 'block';
+  document.getElementById('sqlCode').value = `-- 在 Supabase SQL Editor 執行以下指令建立排行榜資料表
+CREATE TABLE leaderboard (
+  id BIGSERIAL PRIMARY KEY,
+  name TEXT NOT NULL,
+  score INTEGER NOT NULL,
+  topic_id INTEGER,
+  topic_name TEXT,
+  date TEXT,
+  ts BIGINT,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- 開啟匿名讀寫權限（Row Level Security）
+ALTER TABLE leaderboard ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "allow_read" ON leaderboard FOR SELECT USING (true);
+CREATE POLICY "allow_insert" ON leaderboard FOR INSERT WITH CHECK (true);`;
+  sec.scrollIntoView({ behavior:'smooth' });
+}
+
+function copySQLCode() {
+  const ta = document.getElementById('sqlCode');
+  ta.select();
+  navigator.clipboard?.writeText(ta.value).then(() => showToast('✅ SQL 已複製！'));
+}
+
+function deletePlayer(name) {
+  if (!confirm(`確定刪除 ${name} 的所有資料？`)) return;
+  localStorage.removeItem('player_' + name);
+  const list = getPlayerList().filter(n => n !== name);
+  savePlayerList(list);
+  if (currentPlayer?.name === name) { currentPlayer = null; showScreen('login'); return; }
+  buildSetup();
+}
+
+function clearAllPlayerData() {
+  if (!confirm('確定清除所有玩家資料？此操作無法還原！')) return;
+  const list = getPlayerList();
+  list.forEach(n => localStorage.removeItem('player_' + n));
+  savePlayerList([]);
+  currentPlayer = null;
+  showScreen('login');
+}
+
+// =====================================================================
+// ACHIEVEMENTS  
+// =====================================================================
+const ACHIEVEMENTS = [
+  {id:'first',name:'初次挑戰',emoji:'🌱',color:'#6bcb77',desc:'完成第一次測驗'},
+  {id:'perfect',name:'完美答題',emoji:'💣',color:'#ffd93d',desc:'單次測驗全對 20/20'},
+  {id:'streak5',name:'連勝五題',emoji:'🔥',color:'#ff9a3c',desc:'連續答對5題'},
+  {id:'speedster',name:'閃電答題',emoji:'⚡',color:'#4d96ff',desc:'3秒內答對一題'},
+  {id:'century',name:'百題達人',emoji:'💯',color:'#c77dff',desc:'累計答對100題'},
+  ...TOPICS.map(t => ({
+    id:`topic_${t.id}`,name:`${t.name}達人`,emoji:t.emoji,color:t.color,
+    desc:`主題「${t.name}」達60分`
+  })),
+  {id:'all_topics',name:'全能冠軍',emoji:'🏆',color:'#ffd93d',desc:'完成全部11個主題獎章'}
+];
+
+function unlockAch(id) {
+  if (!currentPlayer) return;
+  if (currentPlayer.achievements[id]) return;
+  currentPlayer.achievements[id] = new Date().toLocaleDateString('zh-TW');
+  savePlayer();
+  playSound('badge');
+  const ach = ACHIEVEMENTS.find(a => a.id === id);
+  if (ach) showToast(`🏅 獲得成就：${ach.name}`);
+}
+
+function buildAchievements() {
+  if (!currentPlayer) return;
+  const earned = Object.keys(currentPlayer.achievements).filter(k => currentPlayer.achievements[k]).length;
+  document.getElementById('achEarned').textContent = earned;
+  document.getElementById('achTotal').textContent = ACHIEVEMENTS.length;
+  document.getElementById('achGrid').innerHTML = ACHIEVEMENTS.map(a => {
+    const e = currentPlayer.achievements[a.id];
+    return `<div class="ach-card ${e?'earned':'locked'}" style="--tc:${a.color}">
+      <div class="ach-emoji">${a.emoji}</div>
+      <div class="ach-name">${a.name}</div>
+      <div class="ach-desc">${a.desc}</div>
+      ${e ? `<div class="ach-date">✅ ${e}</div>` : '<div style="font-size:9px;color:var(--muted);margin-top:3px">🔒 未解鎖</div>'}
+    </div>`;
+  }).join('');
+}
+
+// =====================================================================
+// REVIEW
+// =====================================================================
+function buildReview() {
+  if (!currentPlayer) return;
+  const list = document.getElementById('revList');
+  const ids = currentPlayer.wrongIDs;
+  if (!ids.length) {
+    list.innerHTML = '<div style="text-align:center;color:var(--muted);padding:40px">🎉 沒有錯題！</div>';
+    return;
+  }
+  list.innerHTML = ids.map(id => {
+    const q = QUESTIONS.find(x => x.id===id);
+    if (!q) return '';
+    const ans = q.type==='是非題'?(q.answer==='O'?'⭕ O':'❌ X'):`${q.answer}: ${q.options?.[q.answer]||''}`;
+    let optH = '';
+    if (q.type==='選擇題') optH = '<div style="margin-top:6px;font-size:11px;color:var(--muted)">'+['A','B','C','D'].map(l=>`<span style="margin-right:9px;color:${l===q.answer?'var(--accent3)':'inherit'}">${l}. ${q.options?.[l]||''}</span>`).join('')+'</div>';
+    return `<div class="wrong-item">
+      <div class="qi">#${q.id} ${q.type} · ${TOPICS[q.topic].emoji}${TOPICS[q.topic].name}</div>
+      <div style="font-size:12px;font-weight:700;margin-bottom:3px">${q.q}</div>
+      ${optH}<div class="qa">✅ ${ans}</div>
+    </div>`;
+  }).join('');
+}
+
+function clearWrong() {
+  if (!currentPlayer) return;
+  if (!confirm('確定清除你的錯題記錄？')) return;
+  currentPlayer.wrongIDs = [];
+  savePlayer();
+  buildReview();
+  refreshHome();
+}
+
+// =====================================================================
+// AUDIO
+// =====================================================================
+let actx = null;
+function getACtx() { if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)(); return actx; }
+function playSound(type) {
+  try {
+    const ac=getACtx();
+    if(type==='correct'){
+      [523.25,659.25,783.99].forEach((f,i)=>{
+        const o=ac.createOscillator(),g=ac.createGain();
+        o.type='sine';o.frequency.value=f;
+        g.gain.setValueAtTime(0,ac.currentTime+i*.11);
+        g.gain.linearRampToValueAtTime(.2,ac.currentTime+i*.11+.04);
+        g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+i*.11+.3);
+        o.connect(g);g.connect(ac.destination);
+        o.start(ac.currentTime+i*.11);o.stop(ac.currentTime+i*.11+.35);
+      });
+    }else if(type==='wrong'){
+      const o=ac.createOscillator(),g=ac.createGain();
+      o.type='sawtooth';o.frequency.setValueAtTime(200,ac.currentTime);
+      o.frequency.exponentialRampToValueAtTime(100,ac.currentTime+.3);
+      g.gain.setValueAtTime(.15,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.35);
+      o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.35);
+    }else if(type==='timeout'){
+      const o=ac.createOscillator(),g=ac.createGain();
+      o.type='square';o.frequency.value=440;
+      g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.25);
+      o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.25);
+    }else if(type==='warning'){
+      [0,.14].forEach(d=>{
+        const o=ac.createOscillator(),g=ac.createGain();
+        o.type='square';o.frequency.value=660;
+        g.gain.setValueAtTime(0,ac.currentTime+d);g.gain.linearRampToValueAtTime(.1,ac.currentTime+d+.02);
+        g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d+.1);
+        o.connect(g);g.connect(ac.destination);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+.12);
+      });
+    }else if(type==='perfect'){
+      [523,659,784,1047,1319].forEach((f,i)=>{
+        const o=ac.createOscillator(),g=ac.createGain();
+        o.type='sine';o.frequency.value=f;
+        g.gain.setValueAtTime(0,ac.currentTime+i*.09);g.gain.linearRampToValueAtTime(.22,ac.currentTime+i*.09+.05);
+        g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+i*.09+.5);
+        o.connect(g);g.connect(ac.destination);o.start(ac.currentTime+i*.09);o.stop(ac.currentTime+i*.09+.6);
+      });
+    }else if(type==='badge'){
+      [800,1000,1200,1000,1200,1600].forEach((f,i)=>{
+        const o=ac.createOscillator(),g=ac.createGain();
+        o.type='sine';o.frequency.value=f;
+        g.gain.setValueAtTime(0,ac.currentTime+i*.07);g.gain.linearRampToValueAtTime(.18,ac.currentTime+i*.07+.04);
+        g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+i*.07+.22);
+        o.connect(g);g.connect(ac.destination);o.start(ac.currentTime+i*.07);o.stop(ac.currentTime+i*.07+.25);
+      });
+    }else if(type==='firework'){
+      const buf=ac.createBuffer(1,ac.sampleRate*.25,ac.sampleRate);
+      const d=buf.getChannelData(0);
+      for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(ac.sampleRate*.07));
+      const s=ac.createBufferSource(),g=ac.createGain();
+      s.buffer=buf;g.gain.value=.28;
+      s.connect(g);g.connect(ac.destination);s.start();
+    }
+  }catch(e){}
+}
+
+// =====================================================================
+// PARTICLES
+// =====================================================================
+const canvas=document.getElementById('particles');
+const ctx=canvas.getContext('2d');
+function resC(){canvas.width=window.innerWidth;canvas.height=window.innerHeight;}
+resC();window.addEventListener('resize',resC);
+let parts=[];
+function triggerFireworks(big=false){const cnt=big?5:2;for(let i=0;i<cnt;i++)setTimeout(()=>spawnFW(),i*260);}
+function spawnFW(){
+  const x=Math.random()*canvas.width,y=Math.random()*canvas.height*.6;
+  const cols=['#ff6b6b','#ffd93d','#6bcb77','#4d96ff','#ff9a3c','#c77dff'];
+  const col=cols[Math.floor(Math.random()*cols.length)];
+  for(let i=0;i<56;i++){const a=(Math.PI*2/56)*i,sp=2+Math.random()*4;parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,color:col,life:1,size:2+Math.random()*3,grav:.08});}
+  if(!animating)animate();
+}
+function triggerBomb(){
+  const cx=canvas.width/2,cy=canvas.height/2;
+  const cols=['#ff6b6b','#ffd93d','#6bcb77','#4d96ff','#ff9a3c','#ff61d2','#c77dff','#fff'];
+  for(let w=0;w<6;w++)setTimeout(()=>{
+    const ox=cx+(Math.random()-.5)*240,oy=cy+(Math.random()-.5)*180;
+    for(let i=0;i<88;i++){const a=Math.random()*Math.PI*2,sp=1+Math.random()*8;
+      parts.push({x:ox,y:oy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-2,color:cols[Math.floor(Math.random()*cols.length)],life:1,size:3+Math.random()*5,grav:.16});}
+    if(!animating)animate();
+  },w*170);
+}
+let animating=false;
+function animate(){
+  animating=true;ctx.clearRect(0,0,canvas.width,canvas.height);
+  parts=parts.filter(p=>p.life>.01);
+  if(!parts.length){animating=false;return;}
+  for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=p.grav||.1;p.vx*=.99;p.life-=.017;ctx.globalAlpha=p.life;ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();}
+  ctx.globalAlpha=1;requestAnimationFrame(animate);
+}
+
+// =====================================================================
+// MISC
+// =====================================================================
+function confirmHome(){if(confirm('確定離開測驗？')){clearInterval(timerInterval);showScreen('home');}}
+function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}}
+function escH(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function showToast(msg){
+  document.querySelectorAll('.toast').forEach(t=>t.remove());
+  const t=document.createElement('div');
+  t.className='toast';t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .4s';setTimeout(()=>t.remove(),400);},2400);
+}
+
+function closeSaveModal(save){
+  document.getElementById('saveModal').classList.add('hidden');
+}
+
+// =====================================================================
+// INIT
+// =====================================================================
+initLoginScreen();
+</script>
+</body>
+</html>
